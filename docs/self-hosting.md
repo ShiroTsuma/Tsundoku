@@ -92,6 +92,8 @@ The web container requests a Let's Encrypt certificate through HTTP-01 on startu
 
 nginx accepts the configured `PUBLIC_DOMAIN`, redirects HTTP to `PUBLIC_HTTPS_AUTHORITY`, and proxies API requests. Compose binds the API port to the host's loopback interface. Route public application traffic through nginx and restrict access to the separate monitoring ports to your administration network.
 
+Behind Cloudflare Tunnel, no public ports are needed: set `ACME_ENABLED=false` and set `TRUSTED_PROXY_CIDR` to the Docker network that `cloudflared` shares with the web container. nginx then reads each visitor's address from `CF-Connecting-IP`, which keeps login rate limits per visitor.
+
 For local use, keep these settings instead:
 
 ```dotenv
