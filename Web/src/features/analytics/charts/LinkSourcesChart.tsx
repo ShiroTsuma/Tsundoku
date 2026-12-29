@@ -19,10 +19,6 @@ export function LinkSourcesChart({ data }: LinkSourcesChartProps) {
 
   return (
     <div className="grid gap-3">
-      <p className="text-sm text-ink-2">
-        Link count and book coverage are separate: one book can contain multiple links from the same
-        source.
-      </p>
       {items.map((item) => (
         <div className="grid gap-1" key={item.source}>
           <div className="flex flex-wrap items-center justify-between gap-3 text-sm">

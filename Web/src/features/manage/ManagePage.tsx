@@ -46,13 +46,6 @@ const searchPlaceholders: Record<ManageSection, string> = {
   books: 'Search your books, e.g. -tag:dropped…',
 }
 
-const hints: Record<ManageSection, string> = {
-  tags: 'Your own tags and their descriptions. Global tags are managed by the admin.',
-  authors: 'Author identities and their other names. Global identities are shared by everyone.',
-  books:
-    'Listing publishes a snapshot to Discover. Refresh it after editing your copy; books others already added never change.',
-}
-
 export function ManagePage() {
   usePageTitle('Manage')
   const [section, setSection] = useState<ManageSection>('tags')
@@ -191,7 +184,12 @@ export function ManagePage() {
             </Button>
           ) : null}
         </div>
-        <p className="m-0 text-[13px] text-ink-3">{hints[section]}</p>
+        {section === 'books' ? (
+          <p className="m-0 text-[13px] text-ink-3">
+            Listing publishes a snapshot to Discover. Refresh it after editing your copy; books
+            others already added never change.
+          </p>
+        ) : null}
 
         {section === 'books' ? (
           <ManagedBooks

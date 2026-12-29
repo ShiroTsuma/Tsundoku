@@ -11,6 +11,7 @@ import { AdminMetadataManager } from './AdminMetadataManager'
 import { AdminAccountsManager } from './AdminAccountsManager'
 import { AdminCrawlerPanel } from './AdminCrawlerPanel'
 import { BookDataTable } from '@/features/books/BookDataTable'
+import { useMediaQuery } from '@/lib/useMediaQuery'
 import { DescribedMetadataPills } from '@/features/books/MetadataBadges'
 import { ColumnSettingsPopup, TotalChaptersColumnLabel } from '@/features/books/bookListColumns'
 import {
@@ -202,6 +203,12 @@ const adminBookColumns: ColumnDefinition<AdminBookListItemDto>[] = [
   },
 ]
 
+function phoneColumnRank(id: string) {
+  if (id === 'title') return 0
+  if (id === 'status') return 1
+  return 2
+}
+
 export function AdminPage() {
   usePageTitle('Admin')
   const [searchParams, setSearchParams] = useSearchParams()
@@ -221,7 +228,14 @@ export function AdminPage() {
     sortDirection,
     updateQuery,
   } = useBookListUrlState(searchParams, setSearchParams)
-  const visibleColumns = getVisibleColumns(adminBookColumns, columnPreferences)
+  const isPhone = useMediaQuery('(max-width: 639px)')
+  const chosenColumns = getVisibleColumns(adminBookColumns, columnPreferences)
+  // Phones fit one column beside the title, so status comes first there.
+  const visibleColumns = isPhone
+    ? [...chosenColumns]
+        .sort((a, b) => phoneColumnRank(a.id) - phoneColumnRank(b.id))
+        .map((column) => (column.id === 'title' ? { ...column, widthClass: 'w-32' } : column))
+    : chosenColumns
   const adminBooksQuery = useQuery({
     queryKey: ['adminBooks', skip, pageSize, requestQuery, sortBy, sortDirection],
     queryFn: () =>

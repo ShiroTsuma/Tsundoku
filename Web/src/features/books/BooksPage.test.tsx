@@ -783,8 +783,8 @@ describe('BooksPage', () => {
     expect(screen.queryByText('Tags')).not.toBeInTheDocument()
     expect(screen.queryByText('Description')).not.toBeInTheDocument()
     expect(screen.queryByText('Chapters')).not.toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Up' })).not.toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Down' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /^move .* up$/i })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /^move .* down$/i })).not.toBeInTheDocument()
   })
 
   it('hides and shows card fields based on cards view preferences', async () => {

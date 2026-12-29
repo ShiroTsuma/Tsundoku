@@ -43,6 +43,7 @@ export function ReadingActivityChart({ data }: ReadingActivityChartProps) {
       ) : (
         <SplitTrendChart
           ariaLabel="Reading activity trend"
+          bucket={bucket}
           cumulative={{ key: 'cumulativeChapters', label: 'Chapters tracked in total' }}
           cumulativeDomain={cumulativeDomain}
           data={chartPoints}

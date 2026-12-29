@@ -7,7 +7,7 @@ type PillVariant = 'table' | 'detail' | 'genre' | 'tag'
 const pillClasses: Record<PillVariant, string> = {
   table:
     'inline-block h-6 max-w-[9rem] min-w-0 truncate rounded-pill border border-line bg-raised px-2 text-xs leading-[22px] text-ink-2',
-  detail: 'rounded bg-slate-100 px-2 py-1 text-xs font-medium text-slate-700',
+  detail: 'rounded bg-raised px-2 py-1 text-xs font-medium text-ink',
   genre:
     'inline-flex h-[30px] items-center rounded-pill border border-line-strong bg-raised px-3 font-medium text-ink hover:bg-selected hover:text-ink',
   tag: 'inline-flex h-7 items-center rounded-pill border border-line px-2.5 text-[13px] text-ink-2 hover:border-line-strong hover:text-ink',
@@ -110,7 +110,7 @@ export function DescribedMetadataPills({
           content={hiddenTooltip}
           triggerClassName={
             variant === 'detail'
-              ? 'rounded bg-slate-100 px-2 py-1 text-xs font-medium text-slate-700'
+              ? 'rounded bg-raised px-2 py-1 text-xs font-medium text-ink'
               : 'inline-block h-6 shrink-0 rounded-pill border border-line bg-transparent px-2 text-xs leading-[22px] font-medium text-ink-3 hover:text-ink'
           }
         >

@@ -444,10 +444,6 @@ export function BooksPage() {
   const setSettingsPreferences =
     viewMode === 'cards' ? setCardFieldPreferences : setColumnPreferences
   const settingsTitle = viewMode === 'cards' ? 'Visible card fields' : 'Visible columns'
-  const settingsDescription =
-    viewMode === 'cards'
-      ? 'Choose which book fields appear on cards.'
-      : 'Change table order and visibility.'
   const allowSettingsReorder = viewMode === 'table'
 
   function handleImportComplete(result: BookImportFinalizeResult) {
@@ -468,7 +464,7 @@ export function BooksPage() {
 
   return (
     <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-5">
-      <div className="flex flex-wrap items-end justify-between gap-4">
+      <div className="flex items-start justify-between gap-4 sm:items-end">
         <div className="min-w-0">
           <h1 className="m-0 font-display text-[40px] leading-tight font-bold tracking-tight">
             Library
@@ -479,12 +475,12 @@ export function BooksPage() {
         </div>
         <Menu
           label="Import / Export"
-          triggerClassName={cn(buttonStyles({ variant: 'secondary' }), 'gap-2')}
+          triggerClassName={cn(buttonStyles({ variant: 'secondary' }), 'shrink-0 gap-2')}
           triggerContent={
             <>
               <Download aria-hidden="true" className="size-4" />
-              Import / Export
-              <ChevronDown aria-hidden="true" className="size-3.5" />
+              <span className="hidden sm:inline">Import / Export</span>
+              <ChevronDown aria-hidden="true" className="hidden size-3.5 sm:block" />
             </>
           }
           widthClassName="w-72"
@@ -588,11 +584,7 @@ export function BooksPage() {
         <div className="flex flex-wrap items-center justify-end gap-2">
           <div className="mr-auto flex items-baseline gap-3">
             <span className="text-ink-2 tabular-nums" role="status">
-              {searching
-                ? 'Searching...'
-                : booksQuery.data
-                  ? `${formatBookCount(total)} ${total === 1 ? 'book matches' : 'books match'}`
-                  : ''}
+              {searching ? 'Searching...' : booksQuery.data ? formatMatchCount(total, isPhone) : ''}
             </span>
             <Link
               className="hidden text-[13px] text-ink-3 underline decoration-line-focus underline-offset-4 hover:text-ink sm:inline"
@@ -619,7 +611,6 @@ export function BooksPage() {
             <ColumnSettingsPopup
               allowReorder={allowSettingsReorder}
               columns={settingsColumns}
-              description={settingsDescription}
               preferences={settingsPreferences}
               title={settingsTitle}
               onChange={setSettingsPreferences}
@@ -727,6 +718,12 @@ function getTypeCounts(summary: BookSummaryDto | undefined) {
     counts[item.type.trim().toLowerCase()] = item.bookCount
   }
   return counts
+}
+
+function formatMatchCount(total: number, short: boolean) {
+  const noun = total === 1 ? 'book' : 'books'
+  if (short) return `${formatBookCount(total)} ${noun}`
+  return `${formatBookCount(total)} ${noun} ${total === 1 ? 'matches' : 'match'}`
 }
 
 function formatLibraryStats(stats: BookSummaryDto) {
@@ -923,9 +920,10 @@ export function ViewModeToggle({
         ] as const
       ).map(([mode, label, Icon]) => (
         <button
+          aria-label={label}
           aria-pressed={value === mode}
           className={cn(
-            'flex h-[30px] items-center gap-1.5 rounded-[7px] border-0 px-3 text-sm',
+            'flex h-[30px] items-center gap-1.5 rounded-[7px] border-0 px-2.5 text-sm sm:px-3',
             value === mode
               ? 'bg-selected font-semibold text-ink'
               : 'bg-transparent font-medium text-ink-2 hover:text-ink',
@@ -935,7 +933,7 @@ export function ViewModeToggle({
           onClick={() => onChange(mode)}
         >
           <Icon aria-hidden="true" className="size-4" />
-          {label}
+          <span className="hidden sm:inline">{label}</span>
         </button>
       ))}
     </div>

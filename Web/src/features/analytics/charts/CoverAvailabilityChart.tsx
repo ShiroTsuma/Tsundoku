@@ -19,24 +19,17 @@ export function CoverAvailabilityChart({ data }: CoverAvailabilityChartProps) {
 
   return (
     <div className="grid gap-4">
-      <p className="text-sm text-ink-2">
-        Usable covers are counted only when the backend has a Found or Uploaded cover with an image
-        or thumbnail.
-      </p>
       <div className="grid gap-2">
-        <h3 className="text-sm font-semibold text-ink">Cover status actions</h3>
+        <h3 className="text-sm font-semibold text-ink">Cover status</h3>
         {statuses.map((item) => (
           <div
-            className="rounded-field border border-line-soft px-3 py-2 text-sm"
+            className="flex flex-wrap items-center justify-between gap-3 text-sm"
             key={item.status}
           >
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <span className="font-semibold text-ink">{item.status || 'Unknown status'}</span>
-              <span className="text-ink-2">
-                {formatCount(item.bookCount)} books · {formatPercent(item.shareOfBooks)}
-              </span>
-            </div>
-            <div className="mt-1 text-ink-2">{coverStatusAction(item.status, item.bookCount)}</div>
+            <span className="font-semibold text-ink">{coverStatusLabel(item.status)}</span>
+            <span className="text-ink-2">
+              {formatCount(item.bookCount)} books · {formatPercent(item.shareOfBooks)}
+            </span>
           </div>
         ))}
       </div>
@@ -62,18 +55,7 @@ export function CoverAvailabilityChart({ data }: CoverAvailabilityChartProps) {
   )
 }
 
-function coverStatusAction(status: string, bookCount: number) {
-  if (status === 'Failed') {
-    return `Review failed fetches: ${formatCount(bookCount)}`
-  }
-  if (status === 'NotFound') {
-    return `Search manually: ${formatCount(bookCount)}`
-  }
-  if (status === 'Pending') {
-    return `Queued for processing: ${formatCount(bookCount)}`
-  }
-  if (status === 'Found' || status === 'Uploaded') {
-    return `Usable when image or thumbnail exists: ${formatCount(bookCount)}`
-  }
-  return `Unknown status bucket: ${formatCount(bookCount)} books`
+function coverStatusLabel(status: string) {
+  if (status === 'NotFound') return 'Not found'
+  return status || 'Unknown status'
 }

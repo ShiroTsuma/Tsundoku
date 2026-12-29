@@ -58,7 +58,7 @@ export function BookCoverArtwork({
   const resolvedImageUrl = imageUrl ?? blobUrl
   const artworkClassName = [
     'book-cover-artwork group relative flex aspect-[2/3] w-full items-center justify-center overflow-hidden',
-    interactive ? 'transition hover:border-slate-300' : '',
+    interactive ? 'transition hover:border-line-strong' : '',
     interactive && resolvedImageUrl ? 'cursor-zoom-in' : '',
     interactive && !resolvedImageUrl ? 'cursor-pointer' : '',
   ]
@@ -76,14 +76,12 @@ export function BookCoverArtwork({
     />
   ) : (
     (placeholder ?? (
-      <div className="grid place-items-center gap-2 px-6 text-center text-slate-500">
-        <div className="text-xs font-semibold uppercase tracking-[0.28em] text-slate-400">
-          No Cover
-        </div>
+      <div className="grid place-items-center gap-2 px-6 text-center text-ink-2">
+        <div className="text-xs font-semibold uppercase tracking-[0.28em] text-ink-2">No Cover</div>
         <div className="text-sm">{emptyLabel}</div>
-        {hint ? <div className="whitespace-pre-line text-xs text-slate-400">{hint}</div> : null}
+        {hint ? <div className="whitespace-pre-line text-xs text-ink-2">{hint}</div> : null}
         {emptyActionLabel ? (
-          <div className="inline-flex items-center rounded-full bg-slate-900 px-3 py-1 text-xs font-semibold text-white">
+          <div className="inline-flex items-center rounded-full bg-raised px-3 py-1 text-xs font-semibold text-ink">
             {emptyActionLabel}
           </div>
         ) : null}
@@ -113,13 +111,13 @@ export function BookCoverArtwork({
     <>
       {content}
       {resolvedImageUrl ? (
-        <span className="pointer-events-none absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-slate-950/75 px-2.5 py-1 text-[11px] font-medium text-white opacity-0 transition group-hover:opacity-100">
+        <span className="pointer-events-none absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-overlay px-2.5 py-1 text-[11px] font-medium text-ink opacity-0 transition group-hover:opacity-100">
           <ZoomIn className="h-3 w-3" />
           Preview
         </span>
       ) : null}
       {resolvedImageUrl && hoverFooter ? (
-        <span className="pointer-events-none absolute inset-x-0 bottom-0 bg-slate-950/85 px-4 py-3 text-center text-xs font-medium text-white opacity-0 transition group-hover:opacity-100">
+        <span className="pointer-events-none absolute inset-x-0 bottom-0 bg-overlay px-4 py-3 text-center text-xs font-medium text-ink opacity-0 transition group-hover:opacity-100">
           {hoverFooter}
         </span>
       ) : null}
@@ -184,7 +182,7 @@ export function CoverLightbox({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-overlay p-4"
       role="presentation"
       onClick={(event) => {
         if (event.target === event.currentTarget) {
@@ -205,7 +203,7 @@ export function CoverLightbox({
           <div className="grid gap-3">
             <img
               alt={title}
-              className="max-h-[82vh] w-full rounded-[var(--qs-dialog-radius)] bg-white object-contain shadow-2xl"
+              className="max-h-[82vh] w-full rounded-[var(--qs-dialog-radius)] bg-surface object-contain shadow-overlay"
               src={imageUrl}
             />
             {footer ? (
@@ -215,9 +213,9 @@ export function CoverLightbox({
             ) : null}
           </div>
         ) : (
-          <div className="grid min-h-[70vh] place-items-center rounded-[var(--qs-dialog-radius)] border border-dashed border-slate-600 bg-slate-900 px-8 text-center text-slate-200 shadow-2xl">
+          <div className="grid min-h-[70vh] place-items-center rounded-[var(--qs-dialog-radius)] border border-dashed border-line-strong bg-raised px-8 text-center text-ink shadow-overlay">
             <div className="grid gap-2">
-              <div className="text-xs font-semibold uppercase tracking-[0.32em] text-slate-500">
+              <div className="text-xs font-semibold uppercase tracking-[0.32em] text-ink-2">
                 No Cover
               </div>
               <div className="text-lg font-medium">{emptyLabel}</div>

@@ -39,10 +39,6 @@ export function AdminAccountsManager() {
             : `${total.toLocaleString()} ${total === 1 ? 'account' : 'accounts'}`}
         </span>
       </div>
-      <p className="m-0 text-[13px] text-ink-3">
-        Deleting an account also deletes its books, private tags, sessions, and unused authors.
-      </p>
-
       {users.isPending ? (
         <StateBox>Loading accounts…</StateBox>
       ) : users.isError ? (

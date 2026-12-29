@@ -30,16 +30,13 @@ export function LibraryGrowthChart({ data }: LibraryGrowthChartProps) {
 
   return (
     <div className="grid gap-4">
-      <p className="text-sm text-ink-2">
-        Opening count: {formatCount(openingCount)} books. Buckets with 0 additions stay in the
-        series so import jumps remain visible.
-      </p>
       <SplitTrendChart
         ariaLabel="Library growth trend"
+        bucket={bucket}
         cumulative={{ key: 'cumulativeBooks', label: 'Books in the library' }}
         cumulativeDomain={cumulativeDomain}
         data={chartPoints}
-        perBucket={{ key: 'booksAdded', label: 'Books added per bucket' }}
+        perBucket={{ key: 'booksAdded', label: `Books added per ${bucket}` }}
       />
       <div className="grid gap-2">
         {newestDisplayPoints.map((point) => (

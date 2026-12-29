@@ -142,7 +142,7 @@ export function AnalyticsPage() {
         <DateRangeChooser filters={draftFilters} onChange={setDraftFilters} />
         <div className="flex flex-col gap-1.5">
           <span className="text-[13px] font-medium text-ink-2" id="analytics-bucket-label">
-            Bucket
+            Group by
           </span>
           <div
             aria-labelledby="analytics-bucket-label"
@@ -198,11 +198,7 @@ export function AnalyticsPage() {
 
       <RangeHighlights data={data} loading={isInitialLoading} />
 
-      <StatsSection
-        description="What you read and added in the date range, for the books that match the query."
-        id="activity"
-        title="Activity"
-      >
+      <StatsSection id="activity" title="Activity">
         <AnalyticsChartCard
           columns={[
             'Date',
@@ -211,7 +207,6 @@ export function AnalyticsPage() {
             'Progress events',
             'Books touched',
           ]}
-          description="How much you read, when in the week, and your latest sessions."
           emptyMessage="No reading activity in this time range."
           isEmpty={!isInitialLoading && !data?.activity.points.length}
           isError={analyticsQuery.isError && !!data}
@@ -224,7 +219,6 @@ export function AnalyticsPage() {
         </AnalyticsChartCard>
         <AnalyticsChartCard
           columns={['Date', 'Books added', 'Cumulative books', 'By type']}
-          description="See when books were added and which types caused growth."
           emptyMessage="No library growth points in this time range."
           isEmpty={!isInitialLoading && !data?.libraryGrowth.points.length}
           isError={analyticsQuery.isError && !!data}
@@ -237,11 +231,7 @@ export function AnalyticsPage() {
         </AnalyticsChartCard>
       </StatsSection>
 
-      <StatsSection
-        description="Every book that matches the query, as it is today."
-        id="library"
-        title="Library"
-      >
+      <StatsSection id="library" title="Library">
         <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
           <MetricCard
             label="Total books"
@@ -273,7 +263,6 @@ export function AnalyticsPage() {
           <AnalyticsChartCard
             columns={['Type', 'Status', 'Books', 'Share of type']}
             dataTableEnabled={false}
-            description="See which content types are concentrated in each reading status."
             emptyMessage="No status/type data for this analytics scope."
             isEmpty={!isInitialLoading && !statusByTypeRows(data).length}
             isError={analyticsQuery.isError && !!data}
@@ -287,7 +276,6 @@ export function AnalyticsPage() {
           <AnalyticsChartCard
             columns={['Rating', 'Books']}
             dataTableEnabled={false}
-            description="See the rating spread and jump directly to unrated books."
             emptyMessage="No rating data for this analytics scope."
             isEmpty={!isInitialLoading && !data?.overview.totalBooks}
             isError={analyticsQuery.isError && !!data}
@@ -300,7 +288,6 @@ export function AnalyticsPage() {
           </AnalyticsChartCard>
           <AnalyticsChartCard
             columns={['Genre', 'Books', 'Share of books']}
-            description="Find the genres that dominate the current filters."
             emptyMessage="No genre data for this analytics scope."
             isEmpty={!isInitialLoading && !data?.composition.genres.length}
             isError={analyticsQuery.isError && !!data}
@@ -318,7 +305,6 @@ export function AnalyticsPage() {
           <AnalyticsChartCard
             columns={['Tag', 'Books', 'Share of books']}
             dataTableEnabled={false}
-            description="Find the tags that dominate the current filters."
             emptyMessage="No tag data for this analytics scope."
             isEmpty={!isInitialLoading && !data?.composition.tags.length}
             isError={analyticsQuery.isError && !!data}
@@ -333,7 +319,6 @@ export function AnalyticsPage() {
             className="xl:col-span-2"
             columns={[]}
             dataTableEnabled={false}
-            description="Books, chapters read and reading time per content type. Minutes per chapter are your own estimates."
             emptyMessage="No chapter data for this analytics scope."
             isEmpty={!isInitialLoading && !data?.progress.typeVolumes.length}
             isError={analyticsQuery.isError && !!data}
@@ -359,16 +344,11 @@ export function AnalyticsPage() {
         </div>
       </StatsSection>
 
-      <StatsSection
-        description="What you are reading now, when it would be done, and what is planned next."
-        id="backlog"
-        title="Backlog"
-      >
+      <StatsSection id="backlog" title="Backlog">
         <div className="grid min-w-0 gap-4 xl:grid-cols-2">
           <AnalyticsChartCard
             columns={[]}
             dataTableEnabled={false}
-            description="Your pace in the date range applied to the chapters left in books with status Reading."
             emptyMessage="No books with status Reading match the query."
             isError={analyticsQuery.isError && !!data}
             isLoading={isInitialLoading}
@@ -387,7 +367,6 @@ export function AnalyticsPage() {
           <AnalyticsChartCard
             columns={['Status', 'Priority', 'Books', 'Share of status']}
             dataTableEnabled={false}
-            description="Spot statuses where books are still unprioritized or clustered in one priority."
             emptyMessage="No priority data for this analytics scope."
             isEmpty={!isInitialLoading && !data?.planning.prioritiesByStatus.length}
             isError={analyticsQuery.isError && !!data}
@@ -401,16 +380,11 @@ export function AnalyticsPage() {
         </div>
       </StatsSection>
 
-      <StatsSection
-        description="Missing data worth filling in. Each count opens the books it applies to."
-        id="housekeeping"
-        title="Housekeeping"
-      >
+      <StatsSection id="housekeeping" title="Housekeeping">
         <div className="grid min-w-0 items-start gap-4 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
           <AnalyticsChartCard
             columns={['Field', 'Complete books', 'Coverage', 'Missing books']}
             dataTableEnabled={false}
-            description="Fields that are missing most often, worst first. Fix opens the books that lack it."
             emptyMessage="0 metadata fields reported for this scope."
             isEmpty={!isInitialLoading && !data?.quality.fieldCompleteness.length}
             isError={analyticsQuery.isError && !!data}
@@ -423,8 +397,7 @@ export function AnalyticsPage() {
           </AnalyticsChartCard>
           <div className="flex min-w-0 flex-col gap-4">
             <AnalyticsChartCard
-              columns={['Kind', 'Bucket', 'Books', 'Coverage']}
-              description="Review cover fetch state and provider coverage without opening each book."
+              columns={['Kind', 'Value', 'Books', 'Coverage']}
               emptyMessage="0 cover records reported for this scope."
               isEmpty={
                 !isInitialLoading &&
@@ -443,7 +416,6 @@ export function AnalyticsPage() {
             </AnalyticsChartCard>
             <AnalyticsChartCard
               columns={['Source', 'Links', 'Books', 'Coverage']}
-              description="Check which external sources are represented in matching books."
               emptyMessage="0 link sources found for this scope."
               isEmpty={!isInitialLoading && !data?.quality.linkSources.length}
               isError={analyticsQuery.isError && !!data}
@@ -461,17 +433,7 @@ export function AnalyticsPage() {
   )
 }
 
-function StatsSection({
-  children,
-  description,
-  id,
-  title,
-}: {
-  children: ReactNode
-  description: string
-  id: string
-  title: string
-}) {
+function StatsSection({ children, id, title }: { children: ReactNode; id: string; title: string }) {
   return (
     <section
       aria-labelledby={`${id}-title`}
@@ -482,7 +444,6 @@ function StatsSection({
         <h2 className="m-0 font-display text-2xl font-bold" id={`${id}-title`}>
           {title}
         </h2>
-        <p className="m-0 mt-1 text-ink-2">{description}</p>
       </div>
       {children}
     </section>

@@ -63,7 +63,6 @@ function CrawlerActivityPanel() {
         <Button size="sm" variant="ghost" onClick={() => void query.refetch()}>
           Refresh
         </Button>
-        <span className="text-xs text-ink-3">All accounts · refreshes every 5 seconds</span>
       </div>
       {query.isPending ? (
         <StateBox>Loading crawler activity…</StateBox>
@@ -80,10 +79,6 @@ function CrawlerActivityPanel() {
             <Pill>{data.waitingJobs} waiting</Pill>
             <Pill>{data.trackedSources} tracked sources</Pill>
           </div>
-          <p className="m-0 text-[13px] text-ink-3">
-            Initial metadata discovery checks the newest books first. Manual searches and downloads
-            take priority. A source cooldown preserves results already found.
-          </p>
           {jobs.length ? (
             <ListBox label="Crawler jobs" pages={query}>
               {jobs.map((job) => (

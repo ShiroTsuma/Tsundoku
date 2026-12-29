@@ -10,7 +10,14 @@ import {
   XAxis,
   YAxis,
 } from 'recharts'
-import { analyticsTooltipProps, formatCount, seriesColor } from './chartUtils'
+import {
+  analyticsTooltipProps,
+  dateRangeForBucket,
+  formatAxisDate,
+  formatCount,
+  formatDateRange,
+  seriesColor,
+} from './chartUtils'
 
 type Series = { key: string; label: string }
 
@@ -20,12 +27,14 @@ type Series = { key: string; label: string }
  */
 export function SplitTrendChart({
   ariaLabel,
+  bucket,
   cumulative,
   cumulativeDomain,
   data,
   perBucket,
 }: {
   ariaLabel: string
+  bucket: string
   cumulative: Series
   cumulativeDomain: [number, number]
   data: readonly object[]
@@ -35,7 +44,10 @@ export function SplitTrendChart({
   const tooltip = (label: string) => ({
     ...analyticsTooltipProps,
     formatter: (value: unknown) => [formatCount(Number(value)), label],
-    labelFormatter: (date: unknown) => `Bucket ${String(date)}`,
+    labelFormatter: (date: unknown) => {
+      const period = dateRangeForBucket(String(date), bucket)
+      return formatDateRange(period.start, period.end)
+    },
   })
 
   return (
@@ -70,7 +82,12 @@ export function SplitTrendChart({
           <ResponsiveContainer>
             <LineChart data={data} margin={{ left: 0, right: 8, top: 4 }}>
               <CartesianGrid stroke="var(--color-line-soft)" vertical={false} />
-              <XAxis dataKey="date" tickLine={false} minTickGap={24} />
+              <XAxis
+                dataKey="date"
+                tickLine={false}
+                minTickGap={24}
+                tickFormatter={(date: string) => formatAxisDate(date, bucket)}
+              />
               <YAxis allowDecimals={false} domain={cumulativeDomain} tickLine={false} width={44} />
               <Tooltip {...tooltip(cumulative.label)} />
               <Line

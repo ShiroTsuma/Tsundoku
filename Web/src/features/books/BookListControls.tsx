@@ -109,7 +109,7 @@ export function QueryBar({ query, onQueryChange }: QueryProps) {
       <div
         role="group"
         aria-label="Query editing mode"
-        className="flex gap-0.5 self-start rounded-field border border-line bg-surface p-[3px]"
+        className="hidden gap-0.5 self-start rounded-field border border-line bg-surface p-[3px] sm:flex"
       >
         <SegmentButton
           pressed={effectiveMode === 'filters'}
@@ -217,7 +217,7 @@ export function SortMenu({
       triggerClassName="flex h-9 items-center gap-1.5 rounded-control border border-line bg-transparent px-3 text-ink hover:border-line-strong"
       triggerContent={
         <>
-          <span className="text-ink-3">Sort</span>
+          <span className="hidden text-ink-3 sm:inline">Sort</span>
           {current?.label ?? 'Custom'}
           <ChevronDown aria-hidden="true" className="size-3.5 text-ink-2" />
         </>
@@ -306,13 +306,6 @@ export function StatusTabs({
           )
         })}
       </div>
-      <span className="hidden px-1 pb-3 font-mono text-xs text-ink-3 sm:inline">
-        {active === null
-          ? 'no status: filter'
-          : active === 'custom'
-            ? 'custom status: filter'
-            : `status:${active}`}
-      </span>
     </div>
   )
 }
@@ -479,13 +472,6 @@ export function TypeChips({
           )
         })}
       </div>
-      <span className="hidden px-1 font-mono text-xs text-ink-3 sm:inline">
-        {active === null
-          ? 'no type: filter'
-          : active === 'custom'
-            ? 'custom type: filter'
-            : `type:${active}`}
-      </span>
     </div>
   )
 }

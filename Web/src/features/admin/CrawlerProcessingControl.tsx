@@ -44,11 +44,6 @@ export function CrawlerProcessingControl() {
                 ? 'Processing active'
                 : 'Processing paused'}
         </p>
-        <p className="m-0 mt-1 text-xs text-ink-3">
-          {running
-            ? 'The crawler is processing the queue.'
-            : 'Queued jobs and saved results are preserved.'}
-        </p>
       </div>
       <Button
         variant={running ? 'outline' : 'primary'}

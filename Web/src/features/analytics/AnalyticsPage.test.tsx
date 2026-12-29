@@ -67,7 +67,6 @@ describe('AnalyticsPage', () => {
     render(
       <AnalyticsChartCard
         columns={[]}
-        description="Broken chart"
         isError
         rows={[]}
         title="Broken analytics"
@@ -394,7 +393,7 @@ describe('AnalyticsPage', () => {
 
     await screen.findByText('10')
     await user.type(screen.getByLabelText(/query/i), 'status:"Plan to Read"')
-    const bucket = screen.getByRole('group', { name: 'Bucket' })
+    const bucket = screen.getByRole('group', { name: 'Group by' })
     expect(within(bucket).getByRole('button', { name: 'Week' })).toHaveAttribute(
       'aria-pressed',
       'true',
@@ -1124,9 +1123,9 @@ describe('AnalyticsPage', () => {
     renderWithProviders(<AnalyticsPage />, { route: '/analytics?from=2026-01-01&to=2026-02-01' })
 
     expect(await screen.findByText(/Complete everywhere: Author/)).toBeInTheDocument()
-    expect(screen.getByText(/Usable covers are counted only/i)).toBeInTheDocument()
+    expect(screen.getByText('Not found')).toBeInTheDocument()
     expect(screen.getByTitle('Open books filtered by cover:none')).toBeInTheDocument()
-    expect(screen.getByText(/Unknown status bucket: 2 books/i)).toBeInTheDocument()
+    expect(screen.getByText('Mystery')).toBeInTheDocument()
     expect(screen.getByText(/Very Long Source Name/i)).toBeInTheDocument()
     const description = screen.getByRole('img', { name: 'Description missing for 100% of books' })
     expect(description.firstElementChild).toHaveStyle({ width: '100%' })

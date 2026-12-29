@@ -121,10 +121,6 @@ export function AdminMetadataManager() {
               Add {section.singular}
             </Button>
           </div>
-          <p className="m-0 text-[13px] text-ink-3">
-            Shared by every account. Double-click a row to edit it, or use Edit.
-          </p>
-
           {query.isPending ? (
             <StateBox>Loading {section.label.toLocaleLowerCase()}…</StateBox>
           ) : query.isError && !items.length ? (

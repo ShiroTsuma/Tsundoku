@@ -31,10 +31,6 @@ export function TopRelationsChart({ field, items, title }: TopRelationsChartProp
 
   return (
     <div className="grid gap-3">
-      <p className="text-sm text-ink-3">
-        Multi-value books can count in more than one {title.toLowerCase()} bucket; shares are
-        measured against matching books.
-      </p>
       {rows.map((item) => (
         <div className="grid gap-1" key={item.name}>
           <div className="flex items-center justify-between gap-3 text-sm">

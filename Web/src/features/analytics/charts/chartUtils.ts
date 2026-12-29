@@ -138,6 +138,11 @@ export function dateRangeForBucket(date: string, bucket: string): { start: strin
   }
 }
 
+/** Compact axis label; the tooltip carries the full period. */
+export function formatAxisDate(date: string, bucket: string) {
+  return format(parseISO(date), bucket === 'month' ? 'MMM yyyy' : 'MMM d')
+}
+
 export function formatDateRange(startText: string, endExclusiveText?: string) {
   const start = parseISO(startText)
   const endInclusive = endExclusiveText ? addDays(parseISO(endExclusiveText), -1) : start

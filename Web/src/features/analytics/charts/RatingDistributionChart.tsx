@@ -45,7 +45,7 @@ export function RatingDistributionChart({ data }: RatingDistributionChartProps) 
 
   return (
     <div className="grid gap-4">
-      <div className="grid gap-3 sm:grid-cols-[9rem_minmax(0,1fr)]">
+      <div className="grid gap-3 sm:grid-cols-[10.5rem_minmax(0,1fr)]">
         <div className="flex flex-col gap-2 rounded-field border border-line-soft p-4">
           <div className="text-xs font-semibold tracking-[0.06em] text-ink-3 uppercase">Rated</div>
           <div className="text-[26px] leading-none font-semibold">{formatPercent(coverage)}</div>
@@ -62,7 +62,7 @@ export function RatingDistributionChart({ data }: RatingDistributionChartProps) 
           <div className="text-sm text-ink-3">
             Avg {ratings.averageRating == null ? '-' : ratings.averageRating.toFixed(1)}
           </div>
-          <DrilldownLink query={noneQuery('rating')}>
+          <DrilldownLink className="-ml-1.5 whitespace-nowrap" query={noneQuery('rating')}>
             Unrated: {formatCount(ratings.unratedBooks)}
           </DrilldownLink>
         </div>

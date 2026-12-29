@@ -4,7 +4,6 @@ import { cn } from '@/lib/utils'
 
 type AnalyticsChartCardProps = {
   title: string
-  description: string
   isLoading?: boolean
   isError?: boolean
   isEmpty?: boolean
@@ -19,7 +18,6 @@ type AnalyticsChartCardProps = {
 
 export function AnalyticsChartCard({
   title,
-  description,
   isLoading = false,
   isError = false,
   isEmpty = false,
@@ -34,12 +32,10 @@ export function AnalyticsChartCard({
   const [showData, setShowData] = useState(false)
   const reactId = useId()
   const titleId = `${reactId}-title`
-  const descriptionId = `${reactId}-description`
   const tableId = `${reactId}-data-table`
 
   return (
     <section
-      aria-describedby={descriptionId}
       aria-labelledby={titleId}
       className={cn(
         'flex min-w-0 flex-col gap-4 rounded-panel border border-line bg-surface p-5',
@@ -51,9 +47,6 @@ export function AnalyticsChartCard({
           <h2 className="m-0 text-base font-semibold" id={titleId}>
             {title}
           </h2>
-          <p className="m-0 mt-1 text-[13px] text-ink-2" id={descriptionId}>
-            {description}
-          </p>
         </div>
         {dataTableEnabled ? (
           <Button

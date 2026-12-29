@@ -1,5 +1,13 @@
-import { ArrowDown, ArrowUp, ChevronsUpDown, RefreshCw, Settings2 } from 'lucide-react'
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import {
+  ArrowDown,
+  ArrowUp,
+  ChevronDown,
+  ChevronsUpDown,
+  ChevronUp,
+  RefreshCw,
+  Settings2,
+} from 'lucide-react'
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import {
   defaultColumnPreferences,
   getColumnPopupPosition,
@@ -19,14 +27,12 @@ export function TotalChaptersColumnLabel() {
 export function ColumnSettingsPopup<T>({
   allowReorder = true,
   columns,
-  description = 'Change table order and visibility.',
   preferences,
   title = 'Visible columns',
   onChange,
 }: {
   allowReorder?: boolean
   columns: ColumnDefinition<T>[]
-  description?: string
   preferences: ColumnPreference[]
   title?: string
   onChange: (next: ColumnPreference[]) => void
@@ -133,76 +139,98 @@ export function ColumnSettingsPopup<T>({
       </button>
       {open ? (
         <div
-          className="ui-popover fixed grid max-h-[min(34rem,calc(100vh-1rem))] w-[min(20rem,calc(100vw-1rem))] gap-3 overflow-y-auto p-4 text-left normal-case tracking-normal"
+          className="ui-popover fixed grid w-[min(20rem,calc(100vw-1rem))] overflow-y-auto text-left normal-case tracking-normal"
           data-testid="column-settings-popup"
           role="dialog"
-          style={position}
+          style={{ ...position, maxHeight: `min(36rem, calc(100dvh - ${position.top} - 1rem))` }}
         >
-          <div className="flex items-start justify-between gap-3 border-b border-slate-100 pb-3">
-            <div>
-              <div className="text-sm font-semibold text-slate-950">{title}</div>
-              <div className="text-xs font-normal text-slate-500">{description}</div>
-            </div>
+          <div className="flex items-center justify-between gap-3 border-b border-line py-1.5 pr-2 pl-3.5">
+            <div className="text-sm font-semibold text-ink">{title}</div>
             <button
-              className="tablet-touch-target text-xs font-semibold text-slate-500 hover:text-slate-950"
+              className="tablet-touch-target h-8 rounded-control border-0 bg-transparent px-2 text-xs font-semibold text-ink-3 hover:text-ink"
               type="button"
               onClick={resetColumns}
             >
               Reset
             </button>
           </div>
-          {preferences.map((preference, index) => {
-            const column = columns.find((item) => item.id === preference.id)
-            if (!column) {
-              return null
-            }
+          <ul className="m-0 list-none p-1.5">
+            {preferences.map((preference, index) => {
+              const column = columns.find((item) => item.id === preference.id)
+              if (!column) {
+                return null
+              }
+              const name = typeof column.label === 'string' ? column.label : column.id
 
-            return (
-              <div
-                className={`flex items-center justify-between gap-3 rounded-md border bg-white px-3.5 py-2.5 text-sm text-slate-700 ${preference.visible ? 'border-emerald-400' : 'border-slate-200'}`}
-                key={preference.id}
-              >
-                <button
-                  aria-pressed={preference.visible}
-                  className="tablet-touch-target inline-flex min-w-0 flex-1 items-center gap-2 text-left font-medium text-inherit"
-                  type="button"
-                  onClick={() => toggleColumn(preference.id)}
+              return (
+                <li
+                  className="flex items-center gap-0.5 rounded-control hover:bg-selected"
+                  key={preference.id}
                 >
-                  <span
-                    className={`book-column-switch relative inline-flex h-5 w-9 shrink-0 rounded-full border transition ${preference.visible ? 'book-column-switch--active' : ''}`}
+                  <button
+                    aria-pressed={preference.visible}
+                    className={`tablet-touch-target flex h-9 min-w-0 flex-1 items-center gap-2.5 border-0 bg-transparent px-2 text-left text-sm font-medium ${preference.visible ? 'text-ink' : 'text-ink-3'}`}
+                    type="button"
+                    onClick={() => toggleColumn(preference.id)}
                   >
                     <span
-                      className={`absolute top-0.5 h-3.5 w-3.5 rounded-full bg-white shadow transition ${preference.visible ? 'left-4' : 'left-0.5'}`}
-                    />
-                  </span>
-                  {column.label}
-                </button>
-                {allowReorder ? (
-                  <div className="flex shrink-0 gap-1">
-                    <button
-                      className="min-h-11 border border-slate-200 px-2 text-xs font-semibold text-slate-600 hover:bg-slate-50 disabled:text-slate-300"
-                      disabled={index === 0}
-                      type="button"
-                      onClick={() => moveColumn(preference.id, -1)}
+                      className={`relative h-4 w-7 shrink-0 rounded-full border transition ${preference.visible ? 'border-accent bg-accent' : 'border-line-focus bg-line'}`}
                     >
-                      Up
-                    </button>
-                    <button
-                      className="min-h-11 border border-slate-200 px-2 text-xs font-semibold text-slate-600 hover:bg-slate-50 disabled:text-slate-300"
-                      disabled={index === preferences.length - 1}
-                      type="button"
-                      onClick={() => moveColumn(preference.id, 1)}
-                    >
-                      Down
-                    </button>
-                  </div>
-                ) : null}
-              </div>
-            )
-          })}
+                      <span
+                        className={`absolute top-0.5 size-2.5 rounded-full transition-all ${preference.visible ? 'left-3.5 bg-accent-ink' : 'left-0.5 bg-ink-3'}`}
+                      />
+                    </span>
+                    {column.label}
+                  </button>
+                  {allowReorder ? (
+                    <>
+                      <MoveColumnButton
+                        disabled={index === 0}
+                        label={`Move ${name} up`}
+                        onClick={() => moveColumn(preference.id, -1)}
+                      >
+                        <ChevronUp aria-hidden="true" className="size-4" />
+                      </MoveColumnButton>
+                      <MoveColumnButton
+                        disabled={index === preferences.length - 1}
+                        label={`Move ${name} down`}
+                        onClick={() => moveColumn(preference.id, 1)}
+                      >
+                        <ChevronDown aria-hidden="true" className="size-4" />
+                      </MoveColumnButton>
+                    </>
+                  ) : null}
+                </li>
+              )
+            })}
+          </ul>
         </div>
       ) : null}
     </div>
+  )
+}
+
+function MoveColumnButton({
+  children,
+  disabled,
+  label,
+  onClick,
+}: {
+  children: ReactNode
+  disabled: boolean
+  label: string
+  onClick: () => void
+}) {
+  return (
+    <button
+      aria-label={label}
+      className="tablet-touch-target grid size-8 shrink-0 place-items-center rounded-control border-0 bg-transparent text-ink-3 hover:bg-raised hover:text-ink disabled:opacity-30"
+      disabled={disabled}
+      type="button"
+      onClick={onClick}
+    >
+      {children}
+    </button>
   )
 }
 

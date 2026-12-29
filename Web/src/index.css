@@ -255,75 +255,6 @@
   font-size: 0.875rem;
 }
 
-/* Compatibility layer for existing page composition. */
-.bg-white,
-.bg-slate-950 {
-  background-color: var(--qs-surface);
-}
-
-.bg-slate-50 {
-  background-color: var(--qs-bg);
-}
-
-.bg-slate-100,
-.bg-slate-900 {
-  background-color: var(--qs-surface-raised);
-}
-
-.border-slate-100,
-.border-slate-200,
-.border-slate-300 {
-  border-color: var(--qs-border);
-}
-
-.text-white,
-.text-slate-50,
-.text-slate-100,
-.text-slate-950 {
-  color: var(--qs-text);
-}
-
-.text-slate-200,
-.text-slate-300,
-.text-slate-600,
-.text-slate-700 {
-  color: var(--color-ink);
-}
-
-.text-slate-400,
-.text-slate-500 {
-  color: var(--qs-muted);
-}
-
-.placeholder\:text-slate-400::placeholder,
-.placeholder\:text-slate-500::placeholder {
-  color: var(--qs-subtle);
-}
-
-.hover\:bg-slate-50:hover,
-.hover\:bg-slate-100:hover,
-.hover\:bg-slate-200:hover,
-.hover\:bg-slate-800:hover {
-  background-color: var(--qs-surface-hover);
-}
-
-.hover\:text-slate-950:hover,
-.hover\:text-slate-50:hover {
-  color: var(--qs-text);
-}
-
-.border-emerald-400 {
-  border-color: var(--color-status-finished);
-}
-
-.shadow-2xl {
-  box-shadow: var(--qs-dialog-shadow);
-}
-
-.rounded-md {
-  border-radius: var(--qs-control-radius);
-}
-
 .book-table-row {
   transition: background-color 120ms ease;
 }
@@ -469,16 +400,6 @@
   border-color: var(--color-danger-line);
   background: var(--color-danger-soft);
   font-size: 0.8rem;
-}
-
-.book-column-switch {
-  border-color: var(--qs-border-strong);
-  background: var(--qs-border);
-}
-
-.book-column-switch--active {
-  border-color: var(--qs-accent);
-  background: var(--qs-accent);
 }
 
 .analytics-chart-surface
