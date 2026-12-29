@@ -79,7 +79,8 @@ internal static partial class BookHtmlResolverUtilities
             value = $"https:{value}";
         }
 
-        if (Uri.TryCreate(value, UriKind.Absolute, out var absolute))
+        // On Linux "/path" parses as an absolute file URI, so site-relative links are resolved below instead.
+        if (!value.StartsWith('/') && Uri.TryCreate(value, UriKind.Absolute, out var absolute))
         {
             return IsHttp(absolute) ? absolute.ToString() : null;
         }

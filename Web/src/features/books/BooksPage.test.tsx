@@ -92,7 +92,7 @@ describe('BooksPage', () => {
     const { container } = renderWithProviders(<BooksPage />, { route: '/books' })
 
     await screen.findByText('Lord of Mysteries')
-    expect(container.querySelector('table')).toHaveStyle({ minWidth: '76rem' })
+    expect(container.querySelector('table')).toHaveStyle({ minWidth: '65.5rem' })
     expect(container.querySelectorAll('col')).toHaveLength(7)
     expect(screen.getByRole('columnheader', { name: /actions/i })).toHaveClass('sticky', 'right-0')
     expect(screen.queryByRole('columnheader', { name: /^id$/i })).not.toBeInTheDocument()

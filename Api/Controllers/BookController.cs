@@ -10,6 +10,7 @@ using Application.Features.BookFeatures.Queries;
 using Application.Features.BookFeatures.Queries.GetBook;
 using Domain.Repositories;
 using Filters;
+using Infrastructure.Middleware;
 using Microsoft.AspNetCore.RateLimiting;
 using Observability;
 
@@ -85,6 +86,7 @@ public partial class BookController : ControllerBase
 
     [HttpPost("parse-html")]
     [Authorize]
+    [AcceptsRawHtml]
     [RequestSizeLimit(10L * 1024 * 1024)]
     [EnableRateLimiting(DependencyInjection.ExpensiveUserActionRateLimitPolicy)]
     public async Task<IActionResult> ParseHtml([FromBody] ParseBookHtmlQuery query, CancellationToken cancellationToken)
@@ -115,9 +117,10 @@ public partial class BookController : ControllerBase
 
     [HttpGet("summary")]
     [Authorize]
-    public async Task<IActionResult> GetSummary([FromQuery] GetBookSummaryQuery query)
+    public async Task<IActionResult> GetSummary([FromQuery] GetBookSummaryQuery request)
     {
-        var summary = await _mediator.Send(query);
+        // Not named "query": that would bind the Query property to "query.Query" and drop the filter.
+        var summary = await _mediator.Send(request);
         return Ok(summary);
     }
 

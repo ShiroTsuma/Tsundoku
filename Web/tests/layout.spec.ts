@@ -9,6 +9,8 @@ import {
 } from './helpers/layout.js'
 
 test.beforeEach(async ({ page }) => {
+  // Date-based filters are part of the screenshots.
+  await page.clock.setFixedTime('2026-03-01T12:00:00Z')
   await seedAuthenticatedSession(page)
   await installLayoutApiMocks(page)
   await page.emulateMedia({ reducedMotion: 'reduce' })
@@ -230,6 +232,15 @@ for (const [name, route, heading] of screens) {
     await expect(page).toHaveScreenshot(`tsundoku-${name}.png`, { animations: 'disabled' })
   })
 }
+
+test('library table shows every column at 1222px', async ({ page }) => {
+  test.skip(page.viewportSize()!.width !== 1440, 'Desktop width only')
+  await page.setViewportSize({ width: 1222, height: 849 })
+  await page.goto('/books')
+  await expectLibraryResults(page)
+  const scroller = page.locator('.book-table-scroll')
+  expect(await scroller.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0)
+})
 
 test('cards and progress dialog match the redesigned baselines', async ({ page }) => {
   await page.goto('/books')

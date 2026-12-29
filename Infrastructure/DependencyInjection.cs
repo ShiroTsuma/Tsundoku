@@ -217,9 +217,12 @@ public static class DependencyInjection
         builder.Services.AddScoped<BookCoverProcessor>();
         builder.Services.AddHostedService<BookCoverBackgroundService>();
         builder.Services.AddHttpClient<IBookCoverProvider, BookLinkMetadataCoverProvider>(client =>
-        {
-            client.DefaultRequestHeaders.UserAgent.ParseAdd(BookCoverOptions.DefaultUserAgent);
-        });
+            {
+                client.DefaultRequestHeaders.UserAgent.ParseAdd(BookCoverOptions.DefaultUserAgent);
+                client.Timeout = TimeSpan.FromSeconds(20);
+                client.MaxResponseContentBufferSize = 8 * 1024 * 1024;
+            })
+            .ConfigurePrimaryHttpMessageHandler(() => PublicNetworkHttp.CreateHandler(true));
         builder.Services.AddHttpClient<IBookCoverProvider, AniListBookCoverProvider>(client =>
         {
             client.BaseAddress = new Uri("https://graphql.anilist.co");
@@ -247,7 +250,7 @@ public static class DependencyInjection
         });
         builder.Services.AddHttpClient(BookCoverHttpClients.Images,
                 client => { client.DefaultRequestHeaders.UserAgent.ParseAdd(BookCoverOptions.DefaultUserAgent); })
-            .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
+            .ConfigurePrimaryHttpMessageHandler(() => PublicNetworkHttp.CreateHandler(false));
 
         builder.Services.AddHttpContextAccessor();
         builder.Services.AddScoped<IUser, CurrentUser>();

@@ -152,14 +152,16 @@ public sealed class BookCoverProcessor
             }
 
             using var client = _httpClientFactory.CreateClient(BookCoverHttpClients.Images);
-            await using var imageStream = await client.GetStreamAsync(candidate.ImageUrl, cancellationToken);
+            using var download = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+            download.CancelAfter(PublicNetworkHttp.DownloadTimeout);
+            await using var imageStream = await client.GetStreamAsync(candidate.ImageUrl, download.Token);
             var stored = await _storage.SaveAsync(
                 cover.Book.OwnerId,
                 cover.BookId,
                 imageStream,
                 Path.GetFileName(new Uri(candidate.ImageUrl).LocalPath),
                 null,
-                cancellationToken);
+                download.Token);
 
             cover.Status = BookCoverStatus.Found;
             cover.Source = candidate.Source;

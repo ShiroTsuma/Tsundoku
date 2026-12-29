@@ -1,3 +1,5 @@
+import { formatShortDate } from '@/features/books/bookFormatters'
+import { usePageTitle } from '@/lib/usePageTitle'
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
 import { BookPlus, FileText } from 'lucide-react'
 import { useState } from 'react'
@@ -15,6 +17,7 @@ import { DescribedMetadataPills, MetadataSummary } from '@/features/books/Metada
 import { useDebouncedValue } from '@/lib/useDebouncedValue'
 
 export function DiscoverPage() {
+  usePageTitle('Discover')
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const [search, setSearch] = useState('')
@@ -54,9 +57,6 @@ export function DiscoverPage() {
         <h1 className="m-0 font-display text-[40px] leading-tight font-bold tracking-tight">
           Discover
         </h1>
-        <p className="m-0 mt-2 max-w-prose text-[15px] text-ink-2">
-          Books other readers share. Adding one makes your own copy, which you can edit freely.
-        </p>
       </div>
 
       <div className="flex flex-col gap-2">
@@ -199,7 +199,7 @@ function PublicBookCard({
 
           <div className="mt-auto flex flex-wrap items-center gap-2 pt-2">
             <span className="mr-auto text-xs text-ink-3">
-              Shared {new Date(snapshot.snapshotAt).toLocaleDateString()}
+              Shared {formatShortDate(snapshot.snapshotAt)}
             </span>
             {filesCount > 0 ? (
               <Button size="sm" variant="outline" onClick={() => setFilesOpen(true)}>

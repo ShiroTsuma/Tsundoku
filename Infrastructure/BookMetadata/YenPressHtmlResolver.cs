@@ -13,8 +13,8 @@ internal sealed class YenPressHtmlResolver()
 
     protected override bool HasBookMarkup(IDocument document)
     {
-        return document.QuerySelector("h1.heading")?.TextContent
-                   .Contains("(light novel)", StringComparison.OrdinalIgnoreCase) == true &&
+        return ReadText(document.QuerySelector("h1.heading"))
+                   ?.Contains("(light novel)", StringComparison.OrdinalIgnoreCase) == true &&
                document.QuerySelector(".story-details") != null;
     }
 

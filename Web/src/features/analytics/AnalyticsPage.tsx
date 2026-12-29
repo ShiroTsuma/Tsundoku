@@ -1,3 +1,4 @@
+import { usePageTitle } from '@/lib/usePageTitle'
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { addDays, format, isSameDay, parseISO, subMonths, subYears } from 'date-fns'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
@@ -58,6 +59,7 @@ const analyticsRangePresets = [
 ] as const
 
 export function AnalyticsPage() {
+  usePageTitle('Stats')
   const [searchParams, setSearchParams] = useSearchParams()
   const urlFilters = useMemo(() => getAnalyticsFilters(searchParams), [searchParams])
   const [draftFilters, setDraftFilters] = useState(urlFilters)
@@ -117,9 +119,6 @@ export function AnalyticsPage() {
           <h1 className="m-0 font-display text-[40px] leading-tight font-bold tracking-tight">
             Stats
           </h1>
-          <p className="m-0 mt-2 text-[15px] text-ink-2">
-            Your library as it is today, and what you read and added in the date range.
-          </p>
         </div>
         {analyticsQuery.isFetching && data ? (
           <span className="text-[13px] text-ink-3" role="status">

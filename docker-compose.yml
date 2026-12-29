@@ -21,6 +21,8 @@ services:
       Admin__Emails__0: ${ADMIN_EMAIL}
       RateLimiting__LoginIp__PermitLimit: ${RATE_LIMITING_LOGIN_IP_PERMIT_LIMIT:-20}
       RateLimiting__LoginIp__WindowSeconds: ${RATE_LIMITING_LOGIN_IP_WINDOW_SECONDS:-60}
+      RateLimiting__RegisterIp__PermitLimit: ${RATE_LIMITING_REGISTER_IP_PERMIT_LIMIT:-10}
+      RateLimiting__RegisterIp__WindowSeconds: ${RATE_LIMITING_REGISTER_IP_WINDOW_SECONDS:-3600}
       RateLimiting__LoginAccount__PermitLimit: ${RATE_LIMITING_LOGIN_ACCOUNT_PERMIT_LIMIT:-5}
       RateLimiting__LoginAccount__WindowSeconds: ${RATE_LIMITING_LOGIN_ACCOUNT_WINDOW_SECONDS:-300}
       Authentication__MinimumFailureResponseMilliseconds: ${AUTH_MINIMUM_FAILURE_RESPONSE_MILLISECONDS:-250}
@@ -157,9 +159,9 @@ services:
       - ./observability/otel-collector.yml:/etc/otelcol/config.yml:ro
     restart: unless-stopped
     ports:
-      - "4317:4317"
-      - "4318:4318"
-      - "9464:9464"
+      - "${MONITORING_BIND_ADDRESS:-0.0.0.0}:4317:4317"
+      - "${MONITORING_BIND_ADDRESS:-0.0.0.0}:4318:4318"
+      - "${MONITORING_BIND_ADDRESS:-0.0.0.0}:9464:9464"
     depends_on:
       - loki
       - tempo
@@ -172,7 +174,7 @@ services:
       - loki-data:/loki
     restart: unless-stopped
     ports:
-      - "3100:3100"
+      - "${MONITORING_BIND_ADDRESS:-0.0.0.0}:3100:3100"
 
   tempo:
     image: grafana/tempo:2.9.0
@@ -182,7 +184,7 @@ services:
       - tempo-data:/var/tempo
     restart: unless-stopped
     ports:
-      - "3200:3200"
+      - "${MONITORING_BIND_ADDRESS:-0.0.0.0}:3200:3200"
 
   prometheus:
     image: prom/prometheus:v3.7.3
@@ -195,7 +197,7 @@ services:
       - prometheus-data:/prometheus
     restart: unless-stopped
     ports:
-      - "9090:9090"
+      - "${MONITORING_BIND_ADDRESS:-0.0.0.0}:9090:9090"
     depends_on:
       - otel-collector
 
@@ -203,7 +205,7 @@ services:
     image: grafana/grafana:12.3.0
     environment:
       GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
-      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?Set GRAFANA_ADMIN_PASSWORD}
       GF_AUTH_ANONYMOUS_ENABLED: "false"
     volumes:
       - ./observability/grafana/provisioning:/etc/grafana/provisioning:ro
@@ -211,7 +213,7 @@ services:
       - grafana-data:/var/lib/grafana
     restart: unless-stopped
     ports:
-      - "${GRAFANA_PORT:-3000}:3000"
+      - "${MONITORING_BIND_ADDRESS:-0.0.0.0}:${GRAFANA_PORT:-3000}:3000"
     depends_on:
       - loki
       - tempo

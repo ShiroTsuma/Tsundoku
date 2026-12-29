@@ -1,6 +1,7 @@
+import { usePageTitle } from '@/lib/usePageTitle'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ArrowLeft, ArrowUpRight, MoreHorizontal, Pencil, Search, Star } from 'lucide-react'
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import { api } from '@/api/client'
@@ -81,6 +82,7 @@ export function BookDetailsPage() {
     },
   })
   const book = bookQuery.data
+  usePageTitle(book?.primaryTitle)
 
   useEffect(() => {
     const element = descriptionRef.current
@@ -150,15 +152,6 @@ export function BookDetailsPage() {
   ]
   const hiddenTagCount = Math.max(0, book.tags.length - collapsedTagCount)
   const visibleTags = allTagsVisible ? book.tags : book.tags.slice(0, collapsedTagCount)
-
-  const descriptionStyle: CSSProperties | undefined = !descriptionExpanded
-    ? {
-        display: '-webkit-box',
-        WebkitBoxOrient: 'vertical',
-        WebkitLineClamp: 6,
-        overflow: 'hidden',
-      }
-    : undefined
 
   return (
     <>
@@ -288,9 +281,11 @@ export function BookDetailsPage() {
               {book.description ? (
                 <>
                   <p
-                    className="m-0 max-w-prose text-[15px] leading-relaxed whitespace-pre-line text-ink"
+                    className={cn(
+                      'm-0 max-w-prose text-[15px] leading-relaxed whitespace-pre-line text-ink',
+                      !descriptionExpanded && 'line-clamp-6',
+                    )}
                     ref={descriptionRef}
-                    style={descriptionStyle}
                   >
                     {book.description}
                   </p>

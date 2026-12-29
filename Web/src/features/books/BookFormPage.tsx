@@ -1,3 +1,4 @@
+import { usePageTitle } from '@/lib/usePageTitle'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ArrowLeft, Link2, Upload, X } from 'lucide-react'
@@ -74,6 +75,7 @@ const allowedCoverExtensions = new Set(['.jpg', '.jpeg', '.png', '.webp'])
 const suggestionSearchDelayMs = 150
 
 export function BookFormPage({ mode, admin = false }: BookFormPageProps) {
+  usePageTitle(mode === 'create' ? 'Add book' : 'Edit book')
   const { id } = useParams<{ id: string }>()
   const location = useLocation()
   const navigate = useNavigate()

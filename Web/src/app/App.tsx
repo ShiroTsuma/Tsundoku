@@ -1,22 +1,39 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { CircleAlert, CircleCheck, Info, TriangleAlert } from 'lucide-react'
-import type { CSSProperties, ReactNode } from 'react'
+import { lazy, type CSSProperties, type ReactNode } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { Toaster } from 'sonner'
 import { AuthProvider } from '@/features/auth/AuthProvider'
 import { useAuth } from '@/features/auth/useAuth'
 import { AppShell } from '@/components/app/AppShell'
-import { AdminPage } from '@/features/admin/AdminPage'
 import { LoginPage } from '@/features/auth/LoginPage'
 import { RegisterPage } from '@/features/auth/RegisterPage'
-import { AnalyticsPage } from '@/features/analytics/AnalyticsPage'
-import { BookDetailsPage } from '@/features/books/BookDetailsPage'
-import { BookFormPage } from '@/features/books/BookFormPage'
 import { CoverUploadOutbox } from '@/features/books/CoverUploadOutboxWorker'
 import { BooksPage } from '@/features/books/BooksPage'
-import { ManagePage } from '@/features/manage/ManagePage'
-import { DiscoverPage } from '@/features/discover/DiscoverPage'
 import { EpubDownloadNotifications } from '@/features/epubSearch/EpubDownloadNotifications'
+
+const AdminPage = lazy(() =>
+  import('@/features/admin/AdminPage').then((module) => ({ default: module.AdminPage })),
+)
+const AnalyticsPage = lazy(() =>
+  import('@/features/analytics/AnalyticsPage').then((module) => ({
+    default: module.AnalyticsPage,
+  })),
+)
+const BookDetailsPage = lazy(() =>
+  import('@/features/books/BookDetailsPage').then((module) => ({
+    default: module.BookDetailsPage,
+  })),
+)
+const BookFormPage = lazy(() =>
+  import('@/features/books/BookFormPage').then((module) => ({ default: module.BookFormPage })),
+)
+const ManagePage = lazy(() =>
+  import('@/features/manage/ManagePage').then((module) => ({ default: module.ManagePage })),
+)
+const DiscoverPage = lazy(() =>
+  import('@/features/discover/DiscoverPage').then((module) => ({ default: module.DiscoverPage })),
+)
 
 const queryClient = new QueryClient({
   defaultOptions: {

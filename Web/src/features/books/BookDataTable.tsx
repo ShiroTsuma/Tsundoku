@@ -2,7 +2,6 @@ import type { ReactNode } from 'react'
 import { ColumnHeader } from './bookListColumns'
 import type { ColumnDefinition } from './columnPreferences'
 
-const minimumTableWidthRem = 76
 const fallbackColumnWidthRem = 9
 const defaultActionsColumnWidthRem = 8
 
@@ -127,11 +126,10 @@ export function BookDataTable<T extends { id: string }>({
 }
 
 function getBookTableMinWidthRem(columns: { widthClass?: string }[], actionsWidthRem: number) {
-  const columnWidth = columns.reduce(
+  return columns.reduce(
     (sum, column) => sum + getTailwindWidthRem(column.widthClass),
     actionsWidthRem,
   )
-  return Math.max(minimumTableWidthRem, columnWidth)
 }
 
 function getTailwindWidthRem(widthClass?: string) {

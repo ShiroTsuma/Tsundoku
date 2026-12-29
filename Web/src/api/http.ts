@@ -271,8 +271,11 @@ async function performRefresh() {
       credentials: 'include',
     })
     if (!response.ok) {
-      clearStoredSession()
-      notifyUnauthorized()
+      // A server error or a rate limit says nothing about the session, so keep it for the next try.
+      if (response.status < 500 && response.status !== 429) {
+        clearStoredSession()
+        notifyUnauthorized()
+      }
       return null
     }
 
@@ -280,8 +283,7 @@ async function performRefresh() {
     setStoredSession(refreshedSession)
     return refreshedSession.accessToken
   } catch {
-    clearStoredSession()
-    notifyUnauthorized()
+    // Offline: the refresh cookie is still valid.
     return null
   }
 }

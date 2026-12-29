@@ -1866,6 +1866,27 @@ public class RepositoryTests
     }
 
     [Fact]
+    public async Task BookRepository_ShouldKeepOldCollectionsWhenReplacingFails()
+    {
+        using var database = new SqliteTestDatabase();
+        await using var context = database.CreateContext();
+        var book = await TestData.AddBookWithRelationsAsync(context, database.UserId);
+        var titles = book.Titles.Count;
+        var genres = book.BookGenres.Count;
+        var tags = book.BookTags.Count;
+        context.ChangeTracker.Clear();
+        var repository = new BookRepository(context);
+
+        await Assert.ThrowsAsync<DbUpdateException>(() => repository.ReplaceEditableCollectionsAsync(
+            book.Id, ["Updated Title".ToPrimaryTitle()], [], [Guid.NewGuid()], [], null, CancellationToken.None));
+
+        await using var fresh = database.CreateContext();
+        Assert.Equal(titles, await fresh.BookTitles.CountAsync(title => title.BookId == book.Id));
+        Assert.Equal(genres, await fresh.Set<BookGenre>().CountAsync(genre => genre.BookId == book.Id));
+        Assert.Equal(tags, await fresh.Set<BookTag>().CountAsync(tag => tag.BookId == book.Id));
+    }
+
+    [Fact]
     public async Task DictionaryRepositories_ShouldReturnDomainOrderedStatusesAndTypes()
     {
         using var database = new SqliteTestDatabase();

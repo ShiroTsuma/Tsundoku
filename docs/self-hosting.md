@@ -25,7 +25,7 @@ Copy [`.env.example`](../.env.example) to `.env` in the repository root. Keep in
 | `WEB_PUBLIC_ORIGIN`                            | Browser-facing origin, also included in the API's allowed CORS origins.                                                |
 | `API_PORT`, `WEB_PORT`, `WEB_HTTP_PORT`        | Published API, HTTPS, and HTTP ports.                                                                                  |
 | `BOOK_COVERS__S3__*`                           | Endpoint, region, access key, secret key, and bucket for S3-compatible storage. Clear these values to use local files. |
-| `GRAFANA_ADMIN_USER`, `GRAFANA_ADMIN_PASSWORD` | Grafana credentials. Replace the example password.                                                                     |
+| `GRAFANA_ADMIN_USER`, `GRAFANA_ADMIN_PASSWORD` | Grafana credentials. The password is required.                                                                         |
 | `BOOK_FILES_OWNER_STORAGE_BYTES`               | Per-account EPUB storage quota, including trash.                                                                       |
 | `BOOK_FILES_LIBRARY_ARCHIVE_BYTES`             | Maximum dedicated EPUB library archive size.                                                                           |
 | `BOOK_FILES_STAGING_BYTES`                     | Global EPUB staging capacity.                                                                                          |
@@ -90,7 +90,7 @@ docker compose up --build -d
 
 The web container requests a Let's Encrypt certificate through HTTP-01 on startup. It checks for renewal every 12 hours and reloads nginx after a successful renewal. Preserve the `letsencrypt-data` volume during updates.
 
-nginx accepts the configured `PUBLIC_DOMAIN`, redirects HTTP to `PUBLIC_HTTPS_AUTHORITY`, and proxies API requests. Compose binds the API port to the host's loopback interface. Route public application traffic through nginx and restrict access to the separate monitoring ports to your administration network.
+nginx accepts the configured `PUBLIC_DOMAIN`, redirects HTTP to `PUBLIC_HTTPS_AUTHORITY`, and proxies API requests. Compose binds the API port to the host's loopback interface. Route public application traffic through nginx and restrict access to the separate monitoring ports to your administration network. Set `MONITORING_BIND_ADDRESS=127.0.0.1` to keep them on the host only.
 
 Behind Cloudflare Tunnel, no public ports are needed: set `ACME_ENABLED=false` and set `TRUSTED_PROXY_CIDR` to the Docker network that `cloudflared` shares with the web container. nginx then reads each visitor's address from `CF-Connecting-IP`, which keeps login rate limits per visitor.
 

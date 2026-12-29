@@ -1,3 +1,4 @@
+import { usePageTitle } from '@/lib/usePageTitle'
 import { useMutation } from '@tanstack/react-query'
 import { Link, useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
@@ -8,6 +9,7 @@ import { AuthField, AuthFrame } from './AuthFrame'
 import { useAuth } from './useAuth'
 
 export function LoginPage() {
+  usePageTitle('Log in')
   const { setSession } = useAuth()
   const navigate = useNavigate()
   const mutation = useMutation({

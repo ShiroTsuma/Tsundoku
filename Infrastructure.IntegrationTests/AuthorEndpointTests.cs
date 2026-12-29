@@ -66,6 +66,9 @@ public sealed class AuthorEndpointTests
         {
             _connection.Open();
             builder.UseEnvironment("Testing");
+            builder.UseSetting(
+                "ConnectionStrings:DB",
+                "Host=localhost;Database=test;Username=test;Password=test");
             builder.ConfigureAppConfiguration((_, config) =>
             {
                 config.AddInMemoryCollection(new Dictionary<string, string?>

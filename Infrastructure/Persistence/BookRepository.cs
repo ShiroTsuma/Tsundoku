@@ -186,7 +186,10 @@ public class BookRepository : IBookRepository
         BookProgressHistory? progressHistory,
         CancellationToken cancellationToken)
     {
-        _pendingSearchRefreshes.Add(bookId);
+        // The deletes run immediately, so they must commit together with the replacements.
+        await using var transaction = _context.Database.CurrentTransaction == null
+            ? await _context.Database.BeginTransactionAsync(cancellationToken)
+            : null;
         await _context.BookTitles.Where(title => title.BookId == bookId).ExecuteDeleteAsync(cancellationToken);
         await _context.BookLinks.Where(link => link.BookId == bookId).ExecuteDeleteAsync(cancellationToken);
         await _context.Set<BookGenre>().Where(bookGenre => bookGenre.BookId == bookId)
@@ -218,6 +221,15 @@ public class BookRepository : IBookRepository
             progressHistory.BookId = bookId;
             _context.BookProgressHistory.Add(progressHistory);
         }
+
+        await _context.SaveChangesAsync(cancellationToken);
+        if (transaction != null)
+        {
+            await transaction.CommitAsync(cancellationToken);
+        }
+
+        // Refreshed by SaveAsync, outside the transaction.
+        _pendingSearchRefreshes.Add(bookId);
     }
 
     private Guid[] GetChangedSearchBookIds()

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
 import type { TokenResponse } from '@/api/types'
 import { AuthContext } from './useAuth'
 import { api } from '@/api/client'
@@ -12,6 +13,12 @@ import {
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [token, setToken] = useState<string | null>(null)
   const [isRestoring, setIsRestoring] = useState(true)
+  const queryClient = useQueryClient()
+
+  // The next person to log in on this tab must not see cached data of the previous one.
+  useEffect(() => {
+    if (!token) queryClient.clear()
+  }, [queryClient, token])
 
   useEffect(() => {
     clearStoredSession()

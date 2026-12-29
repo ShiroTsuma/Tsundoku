@@ -72,7 +72,7 @@ export const bookFormSchema = z
       !value.totalChapters.trim() ||
       Number(value.currentChapterNumber) <= Number(value.totalChapters),
     {
-      message: 'Current chapter cannot be greater than total chapters.',
+      error: 'Current chapter cannot be greater than total chapters.',
       path: ['currentChapterNumber'],
     },
   )

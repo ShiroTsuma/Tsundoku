@@ -20,6 +20,8 @@ internal static class DependencyInjection
     private const string CorsAllowedOriginsKey = "Cors:AllowedOrigins";
     private const string LoginIpPermitLimitKey = "RateLimiting:LoginIp:PermitLimit";
     private const string LoginIpWindowSecondsKey = "RateLimiting:LoginIp:WindowSeconds";
+    private const string RegisterIpPermitLimitKey = "RateLimiting:RegisterIp:PermitLimit";
+    private const string RegisterIpWindowSecondsKey = "RateLimiting:RegisterIp:WindowSeconds";
     private const string LoginAccountPermitLimitKey = "RateLimiting:LoginAccount:PermitLimit";
     private const string LoginAccountWindowSecondsKey = "RateLimiting:LoginAccount:WindowSeconds";
     private const string ExpensivePermitLimitKey = "RateLimiting:Expensive:PermitLimit";
@@ -116,6 +118,9 @@ internal static class DependencyInjection
                 builder.Configuration.GetValue<int?>(LoginAccountPermitLimitKey) ?? 5;
             var loginAccountWindowSeconds =
                 builder.Configuration.GetValue<int?>(LoginAccountWindowSecondsKey) ?? 300;
+            var registerIpPermitLimit = builder.Configuration.GetValue<int?>(RegisterIpPermitLimitKey) ?? 10;
+            var registerIpWindowSeconds =
+                builder.Configuration.GetValue<int?>(RegisterIpWindowSecondsKey) ?? 3600;
             var expensivePermitLimit = builder.Configuration.GetValue<int?>(ExpensivePermitLimitKey) ?? 40;
             var expensiveWindowSeconds =
                 builder.Configuration.GetValue<int?>(ExpensiveWindowSecondsKey) ?? 60;
@@ -171,7 +176,14 @@ internal static class DependencyInjection
                         GetLoginIdentifierPartitionKey(httpContext),
                         _ => FixedWindow(loginAccountPermitLimit, loginAccountWindowSeconds))
                     : RateLimitPartition.GetNoLimiter("not-login-account"));
-            options.GlobalLimiter = PartitionedRateLimiter.CreateChained(loginIpLimiter, loginAccountLimiter);
+            var registerIpLimiter = PartitionedRateLimiter.Create<HttpContext, string>(httpContext =>
+                IsPostTo(httpContext, "/api/v1/account/register")
+                    ? RateLimitPartition.GetFixedWindowLimiter(
+                        GetRemoteIpPartitionKey(httpContext),
+                        _ => FixedWindow(registerIpPermitLimit, registerIpWindowSeconds))
+                    : RateLimitPartition.GetNoLimiter("not-register-ip"));
+            options.GlobalLimiter =
+                PartitionedRateLimiter.CreateChained(loginIpLimiter, loginAccountLimiter, registerIpLimiter);
 
             options.AddPolicy(ExpensiveUserActionRateLimitPolicy, httpContext =>
             {
@@ -269,8 +281,13 @@ internal static class DependencyInjection
 
     private static bool IsLoginRequest(HttpContext httpContext)
     {
+        return IsPostTo(httpContext, "/api/v1/account/login");
+    }
+
+    private static bool IsPostTo(HttpContext httpContext, string path)
+    {
         return HttpMethods.IsPost(httpContext.Request.Method) &&
-               httpContext.Request.Path.Equals("/api/v1/account/login", StringComparison.OrdinalIgnoreCase);
+               httpContext.Request.Path.Equals(path, StringComparison.OrdinalIgnoreCase);
     }
 
     private static FixedWindowRateLimiterOptions FixedWindow(int permitLimit, int windowSeconds)

@@ -284,6 +284,63 @@ public class SecurityBaselineEndpointTests
         Assert.Equal(HttpStatusCode.OK, secondResponse.StatusCode);
     }
 
+    [Fact]
+    public async Task BookSummary_ShouldApplyQueryFromUrl()
+    {
+        await using var factory = new SecurityApiFactory();
+        await factory.SeedBookAsync(UserAId, "First Book");
+        await factory.SeedBookAsync(UserAId, "Second Book");
+        using var client = factory.CreateAuthenticatedClient(UserAId);
+
+        using var all = JsonDocument.Parse(await client.GetStringAsync("/api/v1/book/summary"));
+        using var filtered =
+            JsonDocument.Parse(await client.GetStringAsync("/api/v1/book/summary?query=title:Second"));
+
+        Assert.Equal(2, all.RootElement.GetProperty("totalBooks").GetInt32());
+        Assert.Equal(1, filtered.RootElement.GetProperty("totalBooks").GetInt32());
+    }
+
+    [Fact]
+    public async Task ParseHtml_ShouldAcceptPagesWithScriptsWithoutBlockingTheAccount()
+    {
+        await using var factory = new SecurityApiFactory();
+        await factory.EnsureCreatedAsync();
+        using var client = factory.CreateAuthenticatedClient(UserAId);
+
+        var parse = await client.PostAsJsonAsync("/api/v1/book/parse-html",
+            new { html = "<html><script>alert(1)</script></html>" });
+        var afterwards = await client.GetAsync("/api/v1/book/summary");
+
+        Assert.Equal(HttpStatusCode.BadRequest, parse.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, afterwards.StatusCode);
+    }
+
+    [Fact]
+    public async Task ScriptPayload_ShouldStillBlockOnOtherEndpoints()
+    {
+        await using var factory = new SecurityApiFactory();
+        await factory.EnsureCreatedAsync();
+        using var client = factory.CreateAuthenticatedClient(UserAId);
+
+        var response = await client.PostAsJsonAsync("/api/v1/book", new { primaryTitle = "<script>alert(1)</script>" });
+
+        Assert.Equal(HttpStatusCode.TooManyRequests, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task AccountRegister_ShouldRateLimitByRemoteIp()
+    {
+        await using var factory = new SecurityApiFactory();
+        using var client =
+            factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+
+        var first = await client.PostAsJsonAsync("/api/v1/account/register", new { });
+        var second = await client.PostAsJsonAsync("/api/v1/account/register", new { });
+
+        Assert.Equal(HttpStatusCode.BadRequest, first.StatusCode);
+        Assert.Equal(HttpStatusCode.TooManyRequests, second.StatusCode);
+    }
+
     private sealed class SecurityApiFactory : WebApplicationFactory<Program>
     {
         private readonly SqliteConnection _connection = new("DataSource=:memory:");
@@ -311,6 +368,7 @@ public class SecurityBaselineEndpointTests
                     ["Database:AutoMigrate"] = "false",
                     ["RateLimiting:LoginIp:PermitLimit"] = "2",
                     ["RateLimiting:LoginIp:WindowSeconds"] = "60",
+                    ["RateLimiting:RegisterIp:PermitLimit"] = "1",
                     ["RateLimiting:LoginAccount:PermitLimit"] = "1",
                     ["RateLimiting:LoginAccount:WindowSeconds"] = "60",
                     ["RateLimiting:Expensive:PermitLimit"] = "1",

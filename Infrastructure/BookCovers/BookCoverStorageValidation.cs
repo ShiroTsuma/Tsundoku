@@ -16,15 +16,21 @@ internal static class BookCoverStorageValidation
         CancellationToken cancellationToken)
     {
         await using var buffer = new MemoryStream();
-        await content.CopyToAsync(buffer, cancellationToken);
+        var chunk = new byte[81920];
+        int read;
+        while ((read = await content.ReadAsync(chunk, cancellationToken)) > 0)
+        {
+            if (buffer.Length + read > maxBytes)
+            {
+                throw new ValidationException($"Cover file cannot exceed {maxBytes} bytes.");
+            }
+
+            buffer.Write(chunk, 0, read);
+        }
+
         if (buffer.Length == 0)
         {
             throw new ValidationException(BookCoverValidationMessages.EmptyFile);
-        }
-
-        if (buffer.Length > maxBytes)
-        {
-            throw new ValidationException($"Cover file cannot exceed {maxBytes} bytes.");
         }
 
         var bytes = buffer.ToArray();

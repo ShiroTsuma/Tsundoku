@@ -89,10 +89,7 @@ public sealed partial class BookLinkMetadataCoverProvider : IBookCoverProvider
             return false;
         }
 
-        var uri = Uri.TryCreate(value, UriKind.Absolute, out var absolute)
-            ? absolute
-            : new Uri(pageUri, value);
-        if (!uri.IsHttpOrHttps())
+        if (!Uri.TryCreate(pageUri, value, out var uri) || !uri.IsHttpOrHttps())
         {
             return false;
         }

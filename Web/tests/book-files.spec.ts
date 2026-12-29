@@ -194,7 +194,7 @@ test('EPUB upload previews selected titles and order before committing', async (
   const confirmation = page.waitForRequest((request) => request.url().endsWith('/job-1/confirm'))
   await dialog.getByRole('button', { name: 'Import selected (1)' }).click()
   expect((await confirmation).postDataJSON()).toEqual([
-    { entryId: 'entry-0', bookId, title: 'My first volume', sortOrder: 7 },
+    { entryId: 'entry-0', bookId, title: 'My first volume', sortOrder: 6 },
   ])
   await expect(dialog.getByText('Import complete', { exact: true })).toBeVisible()
 })

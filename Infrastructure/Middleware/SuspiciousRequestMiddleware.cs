@@ -73,7 +73,7 @@ public sealed class SuspiciousRequestMiddleware
         reasonCode ??= DetectInjection([GetRawPath(context.Request)]);
         reasonCode ??= DetectTraversalPayload(queryValues);
         reasonCode ??= DetectInjection(queryValues);
-        if (reasonCode == null)
+        if (reasonCode == null && context.GetEndpoint()?.Metadata.GetMetadata<AcceptsRawHtmlAttribute>() == null)
         {
             reasonCode = DetectInjection(await GetBodyValuesAsync(context.Request, context.RequestAborted));
         }

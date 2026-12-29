@@ -1,7 +1,5 @@
 namespace Infrastructure.BookCovers;
 
-using System.Net;
-using System.Net.Sockets;
 using FluentValidation;
 
 public sealed class BookCoverRemoteImageService : IBookCoverRemoteImageService
@@ -26,22 +24,24 @@ public sealed class BookCoverRemoteImageService : IBookCoverRemoteImageService
 
         await EnsureRemoteHostAllowedAsync(imageUri, cancellationToken);
 
+        using var download = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        download.CancelAfter(PublicNetworkHttp.DownloadTimeout);
         using var client = _httpClientFactory.CreateClient(BookCoverHttpClients.Images);
         using var response =
-            await client.GetAsync(imageUri, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
+            await client.GetAsync(imageUri, HttpCompletionOption.ResponseHeadersRead, download.Token);
         if (!response.IsSuccessStatusCode)
         {
             throw new ValidationException($"Image URL returned HTTP {(int)response.StatusCode}.");
         }
 
-        await using var imageStream = await response.Content.ReadAsStreamAsync(cancellationToken);
+        await using var imageStream = await response.Content.ReadAsStreamAsync(download.Token);
         return await _storage.SaveAsync(
             ownerId,
             bookId,
             imageStream,
             Path.GetFileName(imageUri.LocalPath),
             response.Content.Headers.ContentType?.MediaType,
-            cancellationToken);
+            download.Token);
     }
 
     private static async Task EnsureRemoteHostAllowedAsync(Uri imageUri, CancellationToken cancellationToken)
@@ -51,50 +51,9 @@ public sealed class BookCoverRemoteImageService : IBookCoverRemoteImageService
             throw new ValidationException(BookCoverValidationMessages.RemoteHostNotAllowed);
         }
 
-        var addresses = IPAddress.TryParse(imageUri.Host, out var literalAddress)
-            ? [literalAddress]
-            : await Dns.GetHostAddressesAsync(imageUri.Host, cancellationToken);
-        if (addresses.Length == 0 || addresses.Any(IsBlockedAddress))
+        if ((await PublicNetworkHttp.ResolvePublicAsync(imageUri.DnsSafeHost, cancellationToken)).Length == 0)
         {
             throw new ValidationException(BookCoverValidationMessages.RemoteHostNotAllowed);
         }
-    }
-
-    private static bool IsBlockedAddress(IPAddress address)
-    {
-        if (address.IsIPv4MappedToIPv6)
-        {
-            address = address.MapToIPv4();
-        }
-
-        if (IPAddress.IsLoopback(address) ||
-            address.Equals(IPAddress.Any) ||
-            address.Equals(IPAddress.None) ||
-            address.Equals(IPAddress.Broadcast) ||
-            address.Equals(IPAddress.IPv6Any) ||
-            address.Equals(IPAddress.IPv6None) ||
-            address.IsIPv6LinkLocal ||
-            address.IsIPv6SiteLocal ||
-            address.IsIPv6Multicast)
-        {
-            return true;
-        }
-
-        var bytes = address.GetAddressBytes();
-        if (address.AddressFamily == AddressFamily.InterNetwork)
-        {
-            return bytes[0] == 10 ||
-                   bytes[0] == 127 ||
-                   (bytes[0] == 169 && bytes[1] == 254) ||
-                   (bytes[0] == 172 && bytes[1] >= 16 && bytes[1] <= 31) ||
-                   (bytes[0] == 192 && bytes[1] == 168);
-        }
-
-        if (address.AddressFamily == AddressFamily.InterNetworkV6)
-        {
-            return (bytes[0] & 0xfe) == 0xfc;
-        }
-
-        return true;
     }
 }

@@ -9,7 +9,10 @@ using Services;
 
 public class IdentityService : IIdentityService
 {
+    private const string RotatedReason = "Rotated";
     private const string DummyPassword = "Dummy-password-used-only-for-timing-9!";
+    // Two tabs, or a reload that drops the response, can legitimately send the same token twice.
+    private static readonly TimeSpan RefreshTokenReuseGrace = TimeSpan.FromSeconds(30);
     private static readonly TimeSpan RefreshTokenLifetime = TimeSpan.FromDays(30);
     private static readonly User DummyUser = new() { UserName = "timing-placeholder" };
 
@@ -115,7 +118,7 @@ public class IdentityService : IIdentityService
             throw new UnauthorizedAccessException();
         }
 
-        if (!storedToken.IsActive)
+        if (!storedToken.IsActive && !await CanReuseRotatedTokenAsync(storedToken, cancellationToken))
         {
             if (storedToken.ReplacedByTokenHash != null)
             {
@@ -156,14 +159,18 @@ public class IdentityService : IIdentityService
         };
         await _accountAbuseGuard.ThrowIfBlockedAsync(authUser, cancellationToken);
 
-        storedToken.RevokedAt = DateTimeOffset.UtcNow;
-        storedToken.ReasonRevoked = "Rotated";
-
         var nextRefreshToken = CreateRefreshToken(user.Id);
-        storedToken.ReplacedByTokenHash = HashToken(nextRefreshToken.Token);
+        var nextTokenHash = HashToken(nextRefreshToken.Token);
+        if (storedToken.RevokedAt == null)
+        {
+            storedToken.RevokedAt = DateTimeOffset.UtcNow;
+            storedToken.ReasonRevoked = RotatedReason;
+            storedToken.ReplacedByTokenHash = nextTokenHash;
+        }
+
         _context.RefreshTokens.Add(new RefreshToken
         {
-            UserId = user.Id, TokenHash = storedToken.ReplacedByTokenHash, ExpiresAt = nextRefreshToken.ExpiresAt
+            UserId = user.Id, TokenHash = nextTokenHash, ExpiresAt = nextRefreshToken.ExpiresAt
         });
 
         var accessToken = _jwtTokenGenerator.GenerateToken(authUser)
@@ -195,6 +202,26 @@ public class IdentityService : IIdentityService
         storedToken.RevokedAt = DateTimeOffset.UtcNow;
         storedToken.ReasonRevoked = "Logged out";
         await _context.SaveChangesAsync(cancellationToken);
+    }
+
+    private async Task<bool> CanReuseRotatedTokenAsync(RefreshToken token, CancellationToken cancellationToken)
+    {
+        var now = DateTimeOffset.UtcNow;
+        if (token.ReasonRevoked != RotatedReason || token.ExpiresAt <= now ||
+            token.RevokedAt < now - RefreshTokenReuseGrace)
+        {
+            return false;
+        }
+
+        // Follow the rotations: a logout or a detected theft further on still ends the session.
+        var current = token;
+        while (current is { ReasonRevoked: RotatedReason, ReplacedByTokenHash: { } nextHash })
+        {
+            current = await _context.RefreshTokens.AsNoTracking()
+                .FirstOrDefaultAsync(item => item.TokenHash == nextHash, cancellationToken);
+        }
+
+        return current?.IsActive == true;
     }
 
     private async Task<(string Token, DateTimeOffset ExpiresAt)> IssueRefreshTokenAsync(Guid userId,

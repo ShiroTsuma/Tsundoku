@@ -1,3 +1,4 @@
+import { usePageTitle } from '@/lib/usePageTitle'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { Pencil } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router-dom'
@@ -46,7 +47,8 @@ const adminBookColumns: ColumnDefinition<AdminBookListItemDto>[] = [
     label: 'Title',
     defaultVisible: true,
     sortBy: 'title',
-    widthClass: 'w-[24%]',
+    widthClass: 'w-48',
+    grow: true,
     render: (book) => (
       <span className="block truncate font-semibold" title={book.primaryTitle}>
         {book.primaryTitle}
@@ -58,7 +60,7 @@ const adminBookColumns: ColumnDefinition<AdminBookListItemDto>[] = [
     label: 'Owner id',
     defaultVisible: true,
     sortBy: 'owner',
-    widthClass: 'w-[15%]',
+    widthClass: 'w-28',
     render: (book) => (
       <span className="block truncate font-mono text-xs" title={book.ownerId}>
         {book.ownerId}
@@ -69,7 +71,7 @@ const adminBookColumns: ColumnDefinition<AdminBookListItemDto>[] = [
     id: 'ownerUsername',
     label: 'Username',
     defaultVisible: false,
-    widthClass: 'w-[12%]',
+    widthClass: 'w-28',
     render: (book) => <TruncatedCellText value={book.ownerUsername} />,
   },
   {
@@ -201,6 +203,7 @@ const adminBookColumns: ColumnDefinition<AdminBookListItemDto>[] = [
 ]
 
 export function AdminPage() {
+  usePageTitle('Admin')
   const [searchParams, setSearchParams] = useSearchParams()
   const [columnPreferences, setColumnPreferences] = useColumnPreferences(
     adminColumnsStorageKey,
@@ -253,9 +256,6 @@ export function AdminPage() {
         <h1 className="m-0 font-display text-[40px] leading-tight font-bold tracking-tight">
           Admin
         </h1>
-        <p className="m-0 mt-2 max-w-prose text-[15px] text-ink-2">
-          Books from every account, user accounts, and the shared dictionaries.
-        </p>
       </div>
 
       <div aria-label="Admin section" className="flex gap-0.5 border-b border-line" role="tablist">
@@ -301,7 +301,7 @@ export function AdminPage() {
               <span className="mr-auto text-[13px] text-ink-3 tabular-nums" role="status">
                 {adminBooksQuery.isFetching && !adminBooksQuery.isLoading
                   ? 'Searching…'
-                  : `${total.toLocaleString()} ${total === 1 ? 'book' : 'books'} in all accounts`}
+                  : `${total.toLocaleString()} ${total === 1 ? 'book' : 'books'}`}
               </span>
               <ColumnSettingsPopup
                 columns={adminBookColumns}

@@ -11,7 +11,7 @@ import {
   Shield,
   type LucideIcon,
 } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { Suspense, useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { CommandPalette } from '@/components/app/CommandPalette'
 import { buttonStyles } from '@/components/ui/buttonStyles'
@@ -46,7 +46,7 @@ export function AppShell() {
   const [nsfwEnabled, setNsfwEnabledState] = useState(isNsfwEnabled)
   const [paletteOpen, setPaletteOpen] = useState(false)
   const items = isAdmin ? [...navItems, adminItem] : navItems
-  const displayName = getTokenDisplayName(token ?? null)
+  const displayName = getTokenDisplayName(token)
   const initial = (displayName ?? '?').charAt(0).toUpperCase()
 
   useEffect(() => {
@@ -170,14 +170,19 @@ export function AppShell() {
         id="main-content"
         className="mx-auto w-full max-w-(--page-max-width) px-4 pt-6 pb-[calc(76px+2rem)] md:px-8 md:pb-14"
       >
-        <Outlet />
+        <Suspense fallback={<div aria-busy="true" aria-label="Loading page" />}>
+          <Outlet />
+        </Suspense>
       </main>
 
       <nav
         aria-label="Primary navigation (mobile)"
-        className="fixed inset-x-0 bottom-0 z-40 grid h-[76px] grid-cols-4 border-t border-line bg-sunk/95 pb-3 backdrop-blur-md md:hidden"
+        className={cn(
+          'fixed inset-x-0 bottom-0 z-40 grid h-[76px] border-t border-line bg-sunk/95 pb-3 backdrop-blur-md md:hidden',
+          isAdmin ? 'grid-cols-5' : 'grid-cols-4',
+        )}
       >
-        {navItems.map((item) => (
+        {items.map((item) => (
           <NavLink
             key={item.to}
             to={item.to}

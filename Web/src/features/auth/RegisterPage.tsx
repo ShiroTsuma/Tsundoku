@@ -1,3 +1,4 @@
+import { usePageTitle } from '@/lib/usePageTitle'
 import { useMutation } from '@tanstack/react-query'
 import { Link, useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
@@ -36,6 +37,7 @@ const passwordRules = [
 ] as const
 
 export function RegisterPage() {
+  usePageTitle('Create account')
   const navigate = useNavigate()
   const [values, setValues] = useState<RegisterFormValues>(initialValues)
   const [errors, setErrors] = useState<RegisterFormErrors>({})

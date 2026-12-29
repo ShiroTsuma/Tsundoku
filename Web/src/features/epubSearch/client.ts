@@ -5,6 +5,5 @@
  * through EpubSearchClientContext without changing the dialog's appearance.
  */
 import { createApiEpubSearchClient } from './apiClient'
-import type { EpubSearchClient } from './types'
 
-export const epubSearchClient: EpubSearchClient = createApiEpubSearchClient()
+export const epubSearchClient = createApiEpubSearchClient()

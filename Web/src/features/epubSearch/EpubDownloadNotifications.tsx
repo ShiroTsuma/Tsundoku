@@ -6,6 +6,7 @@ import { getStoredSessionUserId } from '@/api/http'
 import { useEpubSearchClient } from './clientContext'
 import { observeDownloads, type DownloadNotificationState } from './downloadNotifications'
 import { epubSearchKeys } from './queries'
+import { isDownloadFinished } from './types'
 
 export function EpubDownloadNotifications() {
   const ownerId = getStoredSessionUserId()
@@ -21,7 +22,9 @@ function OwnerDownloadNotifications({ ownerId }: { ownerId: string }) {
   const jobs = useQuery({
     queryKey: epubSearchKeys.ownerDownloads(ownerId),
     queryFn: client.listOwnerDownloads ?? skipToken,
-    refetchInterval: 3000,
+    // Starting a download updates this query, so an idle tab has nothing to poll for.
+    refetchInterval: (query) =>
+      query.state.data?.some((job) => !isDownloadFinished(job.status)) ? 3000 : false,
     refetchIntervalInBackground: true,
     staleTime: 0,
     retry: false,

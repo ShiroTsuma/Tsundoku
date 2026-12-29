@@ -9,19 +9,21 @@
     <ItemGroup>
         <PackageReference Include="AngleSharp" Version="1.5.2"/>
         <PackageReference Include="AWSSDK.S3" Version="4.0.13.1"/>
-        <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.10"/>
-        <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="10.0.10"/>
-        <PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.10"/>
-        <PackageReference Include="Microsoft.EntityFrameworkCore.InMemory" Version="10.0.10"/>
-        <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="10.0.10">
+        <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.16"/>
+        <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="10.0.16"/>
+        <!-- Transitive dependency, raised past a vulnerable version. -->
+        <PackageReference Include="Microsoft.Bcl.Cryptography" Version="10.0.16"/>
+        <PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.16"/>
+        <PackageReference Include="Microsoft.EntityFrameworkCore.InMemory" Version="10.0.16"/>
+        <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="10.0.16">
             <PrivateAssets>all</PrivateAssets>
             <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
         </PackageReference>
-        <PackageReference Include="Microsoft.Extensions.Caching.StackExchangeRedis" Version="10.0.10"/>
+        <PackageReference Include="Microsoft.Extensions.Caching.StackExchangeRedis" Version="10.0.16"/>
         <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.3"/>
         <PackageReference Include="Serilog" Version="4.3.0"/>
         <PackageReference Include="Serilog.Extensions.Hosting" Version="10.0.0"/>
-        <PackageReference Include="SixLabors.ImageSharp" Version="3.1.12"/>
+        <PackageReference Include="SixLabors.ImageSharp" Version="3.2.1"/>
         <PackageReference Include="System.IdentityModel.Tokens.Jwt" Version="8.19.2"/>
     </ItemGroup>
 

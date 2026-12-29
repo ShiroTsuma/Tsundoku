@@ -8,6 +8,15 @@ import './index.css'
 import { App } from './app/App'
 import { getProductionHttpsRedirectUrl } from './httpsRedirect'
 
+// After a deploy an open tab may ask for page files that no longer exist; load the new version once.
+window.addEventListener('vite:preloadError', (event) => {
+  const key = 'tsundoku.reloaded-at'
+  if (Date.now() - Number(sessionStorage.getItem(key) ?? 0) < 60_000) return
+  sessionStorage.setItem(key, String(Date.now()))
+  event.preventDefault()
+  window.location.reload()
+})
+
 const httpsRedirectUrl = getProductionHttpsRedirectUrl(
   window.location,
   import.meta.env.PROD,

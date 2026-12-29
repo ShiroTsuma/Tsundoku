@@ -1,3 +1,4 @@
+import { usePageTitle } from '@/lib/usePageTitle'
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ChevronDown, Download, LayoutGrid, List, MoreHorizontal, Star } from 'lucide-react'
 import {
@@ -256,6 +257,7 @@ const bookCardFields: ColumnDefinition<BookListItemDto>[] = [
 ]
 
 export function BooksPage() {
+  usePageTitle('Library')
   const [searchParams, setSearchParams] = useSearchParams()
   const location = useLocation()
   const restoredScrollPosition = useRef(false)

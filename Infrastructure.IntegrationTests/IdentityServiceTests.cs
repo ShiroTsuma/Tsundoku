@@ -117,7 +117,14 @@ public class IdentityServiceTests
         var login = await service.LoginUser(new LoginDto("reuse-reader", null, "Strong1!"),
             CancellationToken.None);
         var refreshed = await service.RefreshTokenAsync(login.RefreshToken, CancellationToken.None);
+        await using (var rotated = host.CreateContext())
+        {
+            var token = await rotated.RefreshTokens.SingleAsync(item => item.ReasonRevoked == "Rotated");
+            token.RevokedAt = DateTimeOffset.UtcNow.AddMinutes(-1);
+            await rotated.SaveChangesAsync();
+        }
 
+        service = host.GetRequiredService<IdentityService>();
         await Assert.ThrowsAsync<UnauthorizedAccessException>(() =>
             service.RefreshTokenAsync(login.RefreshToken, CancellationToken.None));
         await Assert.ThrowsAsync<UnauthorizedAccessException>(() =>
@@ -129,6 +136,37 @@ public class IdentityServiceTests
             .ToListAsync();
         Assert.All(tokens, token => Assert.False(token.IsActive));
         Assert.Contains(tokens, token => token.ReasonRevoked == "Refresh token reuse detected");
+    }
+
+    [Fact]
+    public async Task RefreshTokenAsync_ShouldAcceptSecondTabUsingTheSameTokenRightAfterRotation()
+    {
+        using var host = new IdentityTestHost();
+        var service = host.GetRequiredService<IdentityService>();
+        await service.RegisterUser(new RegisterDto("tabs-reader", "tabs@example.com", "Strong1!"),
+            CancellationToken.None);
+        var login = await service.LoginUser(new LoginDto("tabs-reader", null, "Strong1!"), CancellationToken.None);
+
+        var firstTab = await service.RefreshTokenAsync(login.RefreshToken, CancellationToken.None);
+        var secondTab = await service.RefreshTokenAsync(login.RefreshToken, CancellationToken.None);
+
+        await service.RefreshTokenAsync(firstTab.RefreshToken, CancellationToken.None);
+        await service.RefreshTokenAsync(secondTab.RefreshToken, CancellationToken.None);
+    }
+
+    [Fact]
+    public async Task RefreshTokenAsync_ShouldRejectRotatedTokenAfterLogout()
+    {
+        using var host = new IdentityTestHost();
+        var service = host.GetRequiredService<IdentityService>();
+        await service.RegisterUser(new RegisterDto("left-reader", "left@example.com", "Strong1!"),
+            CancellationToken.None);
+        var login = await service.LoginUser(new LoginDto("left-reader", null, "Strong1!"), CancellationToken.None);
+        var refreshed = await service.RefreshTokenAsync(login.RefreshToken, CancellationToken.None);
+        await service.RevokeRefreshTokenAsync(refreshed.RefreshToken, CancellationToken.None);
+
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(() =>
+            service.RefreshTokenAsync(login.RefreshToken, CancellationToken.None));
     }
 
     [Fact]

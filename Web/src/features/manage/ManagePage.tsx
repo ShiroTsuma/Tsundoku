@@ -1,3 +1,5 @@
+import { formatShortDate } from '@/features/books/bookFormatters'
+import { usePageTitle } from '@/lib/usePageTitle'
 import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query'
 import { EyeOff, Globe2, Plus, RefreshCw, Trash2 } from 'lucide-react'
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
@@ -52,6 +54,7 @@ const hints: Record<ManageSection, string> = {
 }
 
 export function ManagePage() {
+  usePageTitle('Manage')
   const [section, setSection] = useState<ManageSection>('tags')
   const [search, setSearch] = useState('')
   const [debouncedSearch, setDebouncedSearch] = useState('')
@@ -137,9 +140,6 @@ export function ManagePage() {
         <h1 className="m-0 font-display text-[40px] leading-tight font-bold tracking-tight">
           Manage
         </h1>
-        <p className="m-0 mt-2 max-w-prose text-[15px] text-ink-2">
-          Keep your tags and authors tidy, and choose which books are shared in Discover.
-        </p>
       </div>
 
       <div aria-label="Manage section" className="flex gap-0.5 border-b border-line" role="tablist">
@@ -177,7 +177,7 @@ export function ManagePage() {
           <span className="text-[13px] text-ink-3 tabular-nums" role="status">
             {fetching
               ? 'Searching…'
-              : `${itemCount.toLocaleString()} ${itemCount === 1 ? noun : `${noun}s`}`}
+              : `${itemCount.toLocaleString()}${section !== 'books' && results.hasNextPage ? '+' : ''} ${itemCount === 1 ? noun : `${noun}s`}`}
           </span>
           {section !== 'books' ? (
             <Button
@@ -344,7 +344,7 @@ function ManagedBooks({
               </Link>
               <div className="truncate text-[13px] text-ink-3">
                 {book.author?.length ? book.author : 'Unknown author'} · {book.contentType}
-                {listing ? ` · shared ${new Date(listing.snapshotAt).toLocaleDateString()}` : ''}
+                {listing ? ` · shared ${formatShortDate(listing.snapshotAt)}` : ''}
               </div>
               {!canPublish ? (
                 <div className="text-[13px] text-status-hold-ink">
